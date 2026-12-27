@@ -12,11 +12,14 @@
 
 | Что | Значение |
 | --- | --- |
+| Базовый коммит | `dbc7d020b6f39aa046ee72fb0930d477e3bb6557` |
 | Источник агента | https://github.com/haraleks/agent-engineering-project-453 |
 | SHA источника | `a25828fbb7b131d4bc2344fe7251a8d0d863f99c` |
 | Приложение | https://github.com/haraleks/incident-lab |
 | SHA приложения с ошибками | `f1db1192050adacbe308e9c6f696b8e7523595e8` |
 | Модель | `claude-opus-5-5` |
+
+Два прохода этой версии, ссылки на issue, PR и CI собраны в [reports/baseline.md](reports/baseline.md).
 
 Проверка кода, ключи не нужны:
 
