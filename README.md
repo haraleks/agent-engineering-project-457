@@ -19,7 +19,7 @@
 | SHA приложения с ошибками | `f1db1192050adacbe308e9c6f696b8e7523595e8` |
 | Модель | `claude-opus-5-5` |
 
-Два прохода этой версии, ссылки на issue, PR и CI собраны в [reports/baseline.md](reports/baseline.md).
+Проходы этой версии, ссылки на issue, PR и CI собраны в [reports/baseline.md](reports/baseline.md).
 
 Проверка кода, ключи не нужны:
 
