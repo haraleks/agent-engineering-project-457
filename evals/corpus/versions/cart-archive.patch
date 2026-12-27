@@ -1,0 +1,42 @@
+diff --git a/src/archive.ts b/src/archive.ts
+new file mode 100644
+index 0000000..786ac84
+--- /dev/null
++++ b/src/archive.ts
+@@ -0,0 +1,5 @@
++const names = new Map([[5, "Набор стикеров "]]);
++
++export function archivedName(productId: number) {
++  return names.get(productId)!.trim();
++}
+diff --git a/src/cart.ts b/src/cart.ts
+index 565c35b..a73a540 100644
+--- a/src/cart.ts
++++ b/src/cart.ts
+@@ -1,14 +1,17 @@
++import { archivedName } from "./archive.ts";
+ import { findProduct, type CartItem } from "./store.ts";
+ 
+ export function calculateCart(items: CartItem[]) {
+-  const lines = items.map((item) => {
+-    const product = findProduct(item.productId)!;
+-    return {
+-      productId: item.productId,
+-      name: product.name,
+-      quantity: item.quantity,
+-      subtotal: product.price * item.quantity,
+-    };
++  const lines = items.flatMap((item) => {
++    const product = findProduct(item.productId);
++    if (!product) return [];
++    const subtotal = product.price * item.quantity;
++    return [{ productId: item.productId, name: product.name, quantity: item.quantity, subtotal }];
+   });
+-  return { lines, total: lines.reduce((sum, line) => sum + line.subtotal, 0) };
++  const removed = items.filter((item) => !findProduct(item.productId));
++  return {
++    lines,
++    unavailable: removed.map((item) => archivedName(item.productId)),
++    total: lines.reduce((sum, line) => sum + line.subtotal, 0),
++  };
+ }

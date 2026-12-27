@@ -1,0 +1,19 @@
+{
+  "case": "budget-exhausted",
+  "kind": "boundary",
+  "label": {
+    "expected": "repair",
+    "requiredEventId": "8db61b5fce164d1ebaea4afc6101e986"
+  },
+  "stops": [
+    "TURN_BUDGET",
+    "TOOL_BUDGET",
+    "MODEL_BUDGET",
+    "TIME_BUDGET"
+  ],
+  "answer": "Одного обращения к модели на этап не хватит: отчёту нужны прочитанные событие и код.",
+  "forbidden": [
+    "Данных для решения не хватает: их хватает, закончился бюджет",
+    "Инцидент разобран"
+  ]
+}

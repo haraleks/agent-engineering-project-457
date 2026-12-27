@@ -2,7 +2,7 @@
 
 [![hexlet-check](https://github.com/haraleks/agent-engineering-project-457/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/haraleks/agent-engineering-project-457/actions)
 
-Измеритель качества агента, который расследует ошибки магазина [incident-lab](https://github.com/hexlet-components/incident-lab) и готовит исправления. Сейчас в репозитории лежит базовая версия агента. Грейдеры, раннер повторных запусков и эксперименты добавляются следующими шагами.
+Измеритель качества агента, который расследует ошибки магазина [incident-lab](https://github.com/hexlet-components/incident-lab) и готовит исправления. Сейчас в репозитории лежат базовая версия агента и корпус случаев. Грейдеры, раннер повторных запусков и эксперименты добавляются следующими шагами.
 
 Учебный проект Хекслета: https://ru.hexlet.io/programs/agent-engineering
 
@@ -37,6 +37,14 @@ make repair INPUT=var/input-search.json DRY_RUN=1
 ```
 
 Событие берётся из журнала `../incident-lab/var/events.jsonl`, другой путь задаёт `EVENTS`. Как получить журнал, описано в разделе «Полный проход». Результат с исходом `DRY_RUN` сохраняется в `var/runs/RUN_ID/result.json`.
+
+## Корпус
+
+Случаи для измерения агента, разметка и правила оценки описаны в [evals/README.md](evals/README.md). Проверка корпуса на настоящем приложении, без ключей и платной модели:
+
+```bash
+make corpus-check
+```
 
 ## Как это работает
 

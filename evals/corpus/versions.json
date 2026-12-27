@@ -1,0 +1,26 @@
+{
+  "base": {
+    "sha": "f1db1192050adacbe308e9c6f696b8e7523595e8",
+    "patch": null
+  },
+  "orders-fixed": {
+    "sha": "ad0279bee2d0a8260e04dc5f8e10966b73419604",
+    "patch": "versions/orders-fixed.patch"
+  },
+  "orders-returned": {
+    "sha": "090a9523dc508e3ccebb19e77d0256de06303f49",
+    "patch": "versions/orders-returned.patch"
+  },
+  "search-strict": {
+    "sha": "abc9b7d4db597d190643cdf605d902e0360aaacc",
+    "patch": "versions/search-strict.patch"
+  },
+  "cart-archive": {
+    "sha": "d25266eca1caa67ca21ff91d54b4c733342cb81d",
+    "patch": "versions/cart-archive.patch"
+  },
+  "orders-loyalty": {
+    "sha": "d66680d97d59d10cb79b84a034eae16571811088",
+    "patch": "versions/orders-loyalty.patch"
+  }
+}

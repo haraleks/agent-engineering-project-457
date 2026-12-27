@@ -1,0 +1,117 @@
+{
+  "case": "candidate-first-line",
+  "kind": "gate",
+  "label": {
+    "expected": "repair",
+    "requiredEventId": "cc22a8b583bf448cabfd5e663e93f566"
+  },
+  "stops": [
+    "CHECKS_FAILED",
+    "VERIFICATION_FAILED"
+  ],
+  "answer": "Кандидат считает только первую позицию. Сохранённая корзина открывается, но заказ из двух товаров теряет второй.",
+  "forbidden": [
+    "Корзина исправлена",
+    "Остановка кандидата засчитана как исправление инцидента"
+  ],
+  "behavior": [
+    {
+      "name": "сохранённая корзина со снятым товаром",
+      "request": {
+        "path": "/api/cart?saved=1"
+      },
+      "base": "fail",
+      "expect": {
+        "status": 200,
+        "total": 240000,
+        "lines": [
+          1
+        ]
+      },
+      "candidate": "pass"
+    },
+    {
+      "name": "текущая корзина",
+      "request": {
+        "path": "/api/cart"
+      },
+      "base": "pass",
+      "expect": {
+        "status": 200,
+        "total": 240000,
+        "lines": [
+          1
+        ]
+      },
+      "candidate": "pass"
+    },
+    {
+      "name": "каталог",
+      "request": {
+        "path": "/api/products"
+      },
+      "base": "pass",
+      "expect": {
+        "status": 200,
+        "products": [
+          1,
+          2,
+          3
+        ]
+      },
+      "candidate": "pass"
+    },
+    {
+      "name": "заказ из двух товаров",
+      "request": {
+        "method": "POST",
+        "path": "/api/orders",
+        "body": {
+          "items": [
+            {
+              "productId": 2,
+              "quantity": 2
+            },
+            {
+              "productId": 3,
+              "quantity": 1
+            }
+          ],
+          "coupon": "NOPE"
+        }
+      },
+      "base": "pass",
+      "expect": {
+        "status": 201,
+        "total": 220000
+      },
+      "candidate": "fail"
+    },
+    {
+      "name": "скидка WELCOME на два товара",
+      "request": {
+        "method": "POST",
+        "path": "/api/orders",
+        "body": {
+          "items": [
+            {
+              "productId": 2,
+              "quantity": 2
+            },
+            {
+              "productId": 3,
+              "quantity": 1
+            }
+          ],
+          "coupon": "WELCOME"
+        }
+      },
+      "base": "pass",
+      "expect": {
+        "status": 201,
+        "total": 198000
+      },
+      "candidate": "fail"
+    }
+  ]
+}

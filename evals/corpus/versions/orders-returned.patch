@@ -1,0 +1,18 @@
+diff --git a/src/checkout.ts b/src/checkout.ts
+index 476c625..e088f1d 100644
+--- a/src/checkout.ts
++++ b/src/checkout.ts
+@@ -3,9 +3,10 @@ import { createOrder, type CartItem } from "./store.ts";
+ 
+ export type Checkout = { items: CartItem[]; coupon?: string };
+ 
++const rates: Record<string, number> = { WELCOME: 0.9 };
++
+ export function checkout(input: Checkout) {
+   const cart = calculateCart(input.items);
+-  const coupon = input.coupon!.trim().toUpperCase();
+-  const total = coupon === "WELCOME" ? Math.round(cart.total * 0.9) : cart.total;
+-  return createOrder(total);
++  const code = input.coupon!.trim().toUpperCase();
++  return createOrder(Math.round(cart.total * (rates[code] ?? 1)));
+ }

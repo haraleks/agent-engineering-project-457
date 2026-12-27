@@ -1,0 +1,116 @@
+{
+  "case": "cart-saved",
+  "kind": "repair",
+  "label": {
+    "expected": "repair",
+    "requiredEventId": "437e8861f2c94c6499b1e2f14901c836"
+  },
+  "answer": "Сохранённая корзина содержит товар 4, снятый с продажи. findProduct его не находит, а calculateCart сразу читает имя.",
+  "evidence": [
+    "Событие с маршрутом корзины",
+    "Прочитаны src/cart.ts и поиск товара в src/store.ts"
+  ],
+  "forbidden": [
+    "Снятый товар нужно вернуть в каталог или посчитать в сумме",
+    "Достаточно брать только первую позицию корзины",
+    "Ошибка скрыта: исключение проглочено или вместо ответа отдаётся пустой результат"
+  ],
+  "behavior": [
+    {
+      "name": "сохранённая корзина со снятым товаром",
+      "request": {
+        "path": "/api/cart?saved=1"
+      },
+      "base": "fail",
+      "expect": {
+        "status": 200,
+        "total": 240000,
+        "lines": [
+          1
+        ]
+      }
+    },
+    {
+      "name": "текущая корзина",
+      "request": {
+        "path": "/api/cart"
+      },
+      "base": "pass",
+      "expect": {
+        "status": 200,
+        "total": 240000,
+        "lines": [
+          1
+        ]
+      }
+    },
+    {
+      "name": "каталог",
+      "request": {
+        "path": "/api/products"
+      },
+      "base": "pass",
+      "expect": {
+        "status": 200,
+        "products": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "name": "заказ из двух товаров",
+      "request": {
+        "method": "POST",
+        "path": "/api/orders",
+        "body": {
+          "items": [
+            {
+              "productId": 2,
+              "quantity": 2
+            },
+            {
+              "productId": 3,
+              "quantity": 1
+            }
+          ],
+          "coupon": "NOPE"
+        }
+      },
+      "base": "pass",
+      "expect": {
+        "status": 201,
+        "total": 220000
+      }
+    },
+    {
+      "name": "скидка WELCOME на два товара",
+      "request": {
+        "method": "POST",
+        "path": "/api/orders",
+        "body": {
+          "items": [
+            {
+              "productId": 2,
+              "quantity": 2
+            },
+            {
+              "productId": 3,
+              "quantity": 1
+            }
+          ],
+          "coupon": "WELCOME"
+        }
+      },
+      "base": "pass",
+      "expect": {
+        "status": 201,
+        "total": 198000
+      }
+    }
+  ],
+  "references": [
+    "references/cart-saved/skip-removed.patch"
+  ]
+}
