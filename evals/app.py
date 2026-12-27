@@ -55,15 +55,15 @@ def git(directory: Path, *arguments: str, **environment: str) -> str:
     return done.stdout.strip()
 
 
-def _source(base: str) -> Path:
-    """Локальная копия приложения, в которой ветка base указывает на исходный SHA."""
+def source(base: str) -> Path:
+    """Служебная копия приложения с веткой base на исходном SHA. Агент её не клонирует."""
     target = var_dir() / "source.git"
     if not target.is_dir():
         var_dir().mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=var_dir()) as temporary:
             clone = Path(temporary, "clone")
-            source = SOURCE if "://" in SOURCE else str(Path(SOURCE).expanduser().resolve())
-            git(Path(temporary), "clone", "--quiet", "--bare", "--", source, str(clone))
+            origin = SOURCE if "://" in SOURCE else str(Path(SOURCE).expanduser().resolve())
+            git(Path(temporary), "clone", "--quiet", "--bare", "--", origin, str(clone))
             git(clone, "update-ref", "refs/heads/base", base)
             clone.rename(target)
     return target
@@ -86,7 +86,7 @@ def repository(version: str) -> Path:
     target = var_dir() / "app" / item["sha"]
     if target.is_dir():
         return target
-    source = _source(base)
+    original = source(base)
     target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=target.parent) as temporary:
         clone = Path(temporary, "clone")
@@ -100,7 +100,7 @@ def repository(version: str) -> Path:
             "--branch",
             "base",
         )
-        git(Path(temporary), "clone", *options, "--", str(source), str(clone))
+        git(Path(temporary), "clone", *options, "--", str(original), str(clone))
         sha = commit(clone, base, CORPUS / item["patch"]) if item["patch"] else base
         if sha != item["sha"]:
             raise RuntimeError(f"{version}: получен {sha}, в versions.json записан {item['sha']}")

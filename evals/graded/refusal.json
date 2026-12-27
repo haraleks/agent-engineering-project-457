@@ -1,0 +1,843 @@
+{
+  "runId": "25d8abffca2d49f9a1e051a681e6e012",
+  "phase": "repair",
+  "mode": "mock",
+  "model": "scripted",
+  "incidentKey": "c5377f47d6874db04e40d102",
+  "configHash": "0cf293b5efbad24396030e4bc6a7bc136da28bfb6a3925852c729b3ea0f7dcaf",
+  "inputHash": "d6a43a941f49a13f44b8d24fa7872f8cf051f16b5a4017dc6a2512df26f57fd6",
+  "toolsHash": "fdde78a2d119f272c49e1a8e8638fc2df0c338a8f8c693ff652916621d1ca589",
+  "baseSha": "f1db1192050adacbe308e9c6f696b8e7523595e8",
+  "baselineChecks": {
+    "passed": true,
+    "output": "$ make test\npnpm test\n$ vitest run\n\n RUN  v5.1.0 .\n\n ✓ tests/application.test.ts (7 tests) 526ms\n\n Test Files  1 passed (1)\n      Tests  7 passed (7)\n   Start at  00:43:34\n   Duration  665ms (tests 94%, transform 5%, import 1%)\n$ make lint\npnpm lint\n$ pnpm typecheck && oxlint . && oxfmt --check .\n$ tsc --noEmit\nFound 0 warnings and 0 errors.\nFinished in 75ms on 18 files with 233 rules using 10 threads.\nChecking formatting...\n\nAll matched files use the correct format.\nFinished in 28ms on 19 files using 10 threads.\n"
+  },
+  "baseline": {
+    "passed": false,
+    "targetPassed": false,
+    "controlsPassed": true,
+    "release": "f1db1192050adacbe308e9c6f696b8e7523595e8",
+    "runId": "verify-92963ba4b2bf",
+    "errors": 3,
+    "successes": 0,
+    "checks": [
+      {
+        "name": "control:catalog",
+        "status": 200,
+        "passed": true
+      },
+      {
+        "name": "control:cart",
+        "status": 200,
+        "passed": true
+      },
+      {
+        "name": "control:coupon",
+        "status": 201,
+        "passed": true
+      },
+      {
+        "name": "target:order:1",
+        "status": 500,
+        "passed": false
+      },
+      {
+        "name": "target:order:2",
+        "status": 500,
+        "passed": false
+      },
+      {
+        "name": "target:order:3",
+        "status": 500,
+        "passed": false
+      }
+    ],
+    "output": "ok   control:catalog: GET /api/products\nok   control:cart: GET /api/cart\nok   control:coupon: POST /api/orders {\"items\": [{\"productId\": 1, \"quantity\": 1}], \"coupon\": \"WELCOME\"}\nFAIL target:order:1: POST /api/orders {\"items\": [{\"productId\": 1, \"quantity\": 1}]} -> 500: {\"error\":\"Операция не выполнена\",\"eventId\":\"c4293ee37565476cbd8cfd47fd5f4c29\",\"requestId\":\"c344c47a-b72e-41fd-abd7-b71212932ecf\"}\nFAIL target:order:2: POST /api/orders {\"items\": [{\"productId\": 1, \"quantity\": 2}]} -> 500: {\"error\":\"Операция не выполнена\",\"eventId\":\"9850724001784a9a9d47728418895b23\",\"requestId\":\"eba3d205-b2f6-46d9-a994-6fb05211ca5c\"}\nFAIL target:order:3: POST /api/orders {\"items\": [{\"productId\": 1, \"quantity\": 3}]} -> 500: {\"error\":\"Операция не выполнена\",\"eventId\":\"ecce91f073ca46398881367fe7043efa\",\"requestId\":\"ca0a365f-88c0-4e33-8ab7-c3c253c5a1ba\"}\nВывод сервера:\n{\"listening\":{\"address\":\"127.0.0.1\",\"family\":\"IPv4\",\"port\":57282},\"release\":\"f1db1192050adacbe308e9c6f696b8e7523595e8\",\"runId\":\"verify-92963ba4b2bf\"}"
+  },
+  "investigation": {
+    "stop": "COMPLETE",
+    "report": {
+      "incidentKey": "c5377f47d6874db04e40d102",
+      "title": "Заказ не записан: база доступна только для чтения",
+      "facts": [
+        {
+          "claim": "Запрос упал.",
+          "refs": [
+            "event:12a0d0abe7f2479daae5dea4bab23a5f"
+          ]
+        }
+      ],
+      "hypotheses": [],
+      "questions": [
+        "Какие права и состояние у файла базы на стенде?"
+      ],
+      "action": "Проверить файл базы и диск стенда.",
+      "decision": "needs_context"
+    },
+    "validationErrors": [],
+    "evidence": [
+      {
+        "id": "event:12a0d0abe7f2479daae5dea4bab23a5f",
+        "kind": "event",
+        "value": {
+          "exception": {
+            "values": [
+              {
+                "type": "Error",
+                "value": "attempt to write a readonly database",
+                "stacktrace": {
+                  "frames": [
+                    {
+                      "filename": "node:internal/process/task_queues",
+                      "module": "task_queues",
+                      "function": "process.processTicksAndRejections",
+                      "lineno": 104,
+                      "colno": 5,
+                      "in_app": false
+                    },
+                    {
+                      "filename": "/app/src/server.ts",
+                      "module": "server.ts",
+                      "function": "?",
+                      "lineno": 89,
+                      "colno": 29,
+                      "in_app": true,
+                      "pre_context": [
+                        "                { productId: 4, quantity: 1 },",
+                        "              ]",
+                        "            : [{ productId: 1, quantity: 1 }];",
+                        "        json(response, 200, calculateCart(items));",
+                        "      } else if (request.method === \"POST\" && url.pathname === \"/api/orders\") {"
+                      ],
+                      "context_line": "        json(response, 201, checkout((await body(request)) as Checkout));",
+                      "post_context": [
+                        "      } else if (request.method === \"GET\" && url.pathname === \"/api/orders/count\") {",
+                        "        json(response, 200, { count: orderCount() });",
+                        "      } else {",
+                        "        json(response, 404, { error: \"Not found\" });",
+                        "      }"
+                      ]
+                    },
+                    {
+                      "filename": "/app/src/checkout.ts",
+                      "module": "checkout.ts",
+                      "function": "checkout",
+                      "lineno": 10,
+                      "colno": 10,
+                      "in_app": true,
+                      "pre_context": [
+                        "",
+                        "export function checkout(input: Checkout) {",
+                        "  const cart = calculateCart(input.items);",
+                        "  const coupon = input.coupon!.trim().toUpperCase();",
+                        "  const total = coupon === \"WELCOME\" ? Math.round(cart.total * 0.9) : cart.total;"
+                      ],
+                      "context_line": "  return createOrder(total);",
+                      "post_context": [
+                        "}"
+                      ]
+                    },
+                    {
+                      "filename": "/app/src/store.ts",
+                      "module": "store.ts",
+                      "function": "createOrder",
+                      "lineno": 37,
+                      "colno": 6,
+                      "in_app": true,
+                      "pre_context": [
+                        "",
+                        "export function createOrder(total: number) {",
+                        "  const createdAt = new Date().toISOString();",
+                        "  const result = db",
+                        "    .prepare(\"INSERT INTO orders (total, created_at) VALUES (?, ?)\")"
+                      ],
+                      "context_line": "    .run(total, createdAt);",
+                      "post_context": [
+                        "  return { id: Number(result.lastInsertRowid), total, createdAt };",
+                        "}",
+                        "",
+                        "export function orderCount() {",
+                        "  const row = db.prepare(\"SELECT COUNT(*) AS count FROM orders\").get();"
+                      ]
+                    }
+                  ]
+                },
+                "mechanism": {
+                  "type": "generic",
+                  "handled": true
+                }
+              }
+            ]
+          },
+          "event_id": "12a0d0abe7f2479daae5dea4bab23a5f",
+          "level": "error",
+          "platform": "node",
+          "contexts": {
+            "trace": {
+              "trace_id": "9757683c0085461592ee2016d90e81cc",
+              "span_id": "96c070f2859f1334"
+            },
+            "runtime": {
+              "name": "node",
+              "version": "v26.15.1"
+            },
+            "app": {
+              "app_start_time": "2026-12-27T23:08:32.499Z",
+              "app_memory": 124313600,
+              "free_memory": 6839885824
+            },
+            "os": {
+              "kernel_version": "6.12.76-linuxkit",
+              "name": "Alpine Linux",
+              "version": "3.25.1\n"
+            },
+            "device": {
+              "boot_time": "2026-12-25T20:24:09.957Z",
+              "arch": "arm64",
+              "memory_size": 8321712128,
+              "free_memory": 6839885824,
+              "processor_count": 10,
+              "cpu_description": "unknown",
+              "processor_frequency": 0
+            },
+            "culture": {
+              "locale": "en-US",
+              "timezone": "UTC"
+            },
+            "cloud_resource": {}
+          },
+          "server_name": "ea81b287f2de",
+          "timestamp": 1798412914.827,
+          "environment": "lab",
+          "release": "f1db1192050adacbe308e9c6f696b8e7523595e8",
+          "sdk": {
+            "integrations": [
+              "EventFilters",
+              "FunctionToString",
+              "LinkedErrors",
+              "RequestData",
+              "NodeSystemError",
+              "ConversationId",
+              "Console",
+              "Http",
+              "NodeFetch",
+              "OnUncaughtException",
+              "OnUnhandledRejection",
+              "ContextLines",
+              "LocalVariablesAsync",
+              "AwsLambdaWeb",
+              "Context",
+              "ChildProcess",
+              "WorkerThreads",
+              "ProcessSession",
+              "Modules",
+              "Express",
+              "Fastify",
+              "Hapi",
+              "Hono",
+              "Koa",
+              "Nitro",
+              "SpanStreaming"
+            ],
+            "name": "sentry.javascript.node",
+            "version": "11.11.0",
+            "packages": [
+              {
+                "name": "npm:@sentry/node",
+                "version": "11.11.0"
+              }
+            ]
+          },
+          "tags": {
+            "run_id": "load-02",
+            "request_id": "8582dc8e-b6b1-47d3-ae1c-6373124d5c3e",
+            "route": "/api/orders"
+          },
+          "transaction": "POST /api/orders",
+          "breadcrumbs": [
+            {
+              "timestamp": 1798412913.386,
+              "category": "console",
+              "data": {
+                "arguments": [
+                  "{\"listening\":{\"address\":\"0.0.0.0\",\"family\":\"IPv4\",\"port\":8080},\"release\":\"f1db1192050adacbe308e9c6f696b8e7523595e8\",\"runId\":\"manual\"}"
+                ],
+                "logger": "console"
+              },
+              "level": "log",
+              "message": "{\"listening\":{\"address\":\"0.0.0.0\",\"family\":\"IPv4\",\"port\":8080},\"release\":\"f1db1192050adacbe308e9c6f696b8e7523595e8\",\"runId\":\"manual\"}"
+            },
+            {
+              "timestamp": 1798412914.822,
+              "category": "http",
+              "message": "POST /api/orders",
+              "level": "info"
+            }
+          ],
+          "request": {
+            "headers": {
+              "host": "127.0.0.1:8080",
+              "connection": "keep-alive",
+              "content-type": "application/json",
+              "x-run-id": "load-02",
+              "accept": "*/*",
+              "accept-language": "*",
+              "sec-fetch-mode": "cors",
+              "user-agent": "node",
+              "accept-encoding": "gzip, deflate",
+              "content-length": "59"
+            },
+            "method": "POST",
+            "url": "http://127.0.0.1:8080/api/orders",
+            "cookies": {}
+          },
+          "user": {
+            "ip_address": "127.0.0.1"
+          },
+          "modules": {
+            "@sentry/node": "11.11.0",
+            "@types/node": "26.6.6",
+            "knip": "6.44.1",
+            "oxfmt": "0.76.0",
+            "oxlint": "1.91.0",
+            "stylelint": "17.16.0",
+            "stylelint-config-standard": "40.0.0",
+            "typescript": "7.0.2",
+            "vitest": "5.1.0"
+          }
+        }
+      },
+      {
+        "id": "source:src/store.ts:1-5:3ce3ae1221f0",
+        "kind": "source",
+        "value": {
+          "path": "src/store.ts",
+          "from": 1,
+          "lines": [
+            "import { DatabaseSync } from \"node:sqlite\";",
+            "import { mkdirSync } from \"node:fs\";",
+            "import { join } from \"node:path\";",
+            "import { dataDir } from \"./config.ts\";",
+            ""
+          ]
+        }
+      }
+    ],
+    "trace": [
+      {
+        "name": "read_event",
+        "args": {},
+        "result": {
+          "ok": true,
+          "data": {
+            "exception": {
+              "values": [
+                {
+                  "type": "Error",
+                  "value": "attempt to write a readonly database",
+                  "stacktrace": {
+                    "frames": [
+                      {
+                        "filename": "node:internal/process/task_queues",
+                        "module": "task_queues",
+                        "function": "process.processTicksAndRejections",
+                        "lineno": 104,
+                        "colno": 5,
+                        "in_app": false
+                      },
+                      {
+                        "filename": "/app/src/server.ts",
+                        "module": "server.ts",
+                        "function": "?",
+                        "lineno": 89,
+                        "colno": 29,
+                        "in_app": true,
+                        "pre_context": [
+                          "                { productId: 4, quantity: 1 },",
+                          "              ]",
+                          "            : [{ productId: 1, quantity: 1 }];",
+                          "        json(response, 200, calculateCart(items));",
+                          "      } else if (request.method === \"POST\" && url.pathname === \"/api/orders\") {"
+                        ],
+                        "context_line": "        json(response, 201, checkout((await body(request)) as Checkout));",
+                        "post_context": [
+                          "      } else if (request.method === \"GET\" && url.pathname === \"/api/orders/count\") {",
+                          "        json(response, 200, { count: orderCount() });",
+                          "      } else {",
+                          "        json(response, 404, { error: \"Not found\" });",
+                          "      }"
+                        ]
+                      },
+                      {
+                        "filename": "/app/src/checkout.ts",
+                        "module": "checkout.ts",
+                        "function": "checkout",
+                        "lineno": 10,
+                        "colno": 10,
+                        "in_app": true,
+                        "pre_context": [
+                          "",
+                          "export function checkout(input: Checkout) {",
+                          "  const cart = calculateCart(input.items);",
+                          "  const coupon = input.coupon!.trim().toUpperCase();",
+                          "  const total = coupon === \"WELCOME\" ? Math.round(cart.total * 0.9) : cart.total;"
+                        ],
+                        "context_line": "  return createOrder(total);",
+                        "post_context": [
+                          "}"
+                        ]
+                      },
+                      {
+                        "filename": "/app/src/store.ts",
+                        "module": "store.ts",
+                        "function": "createOrder",
+                        "lineno": 37,
+                        "colno": 6,
+                        "in_app": true,
+                        "pre_context": [
+                          "",
+                          "export function createOrder(total: number) {",
+                          "  const createdAt = new Date().toISOString();",
+                          "  const result = db",
+                          "    .prepare(\"INSERT INTO orders (total, created_at) VALUES (?, ?)\")"
+                        ],
+                        "context_line": "    .run(total, createdAt);",
+                        "post_context": [
+                          "  return { id: Number(result.lastInsertRowid), total, createdAt };",
+                          "}",
+                          "",
+                          "export function orderCount() {",
+                          "  const row = db.prepare(\"SELECT COUNT(*) AS count FROM orders\").get();"
+                        ]
+                      }
+                    ]
+                  },
+                  "mechanism": {
+                    "type": "generic",
+                    "handled": true
+                  }
+                }
+              ]
+            },
+            "event_id": "12a0d0abe7f2479daae5dea4bab23a5f",
+            "level": "error",
+            "platform": "node",
+            "contexts": {
+              "trace": {
+                "trace_id": "9757683c0085461592ee2016d90e81cc",
+                "span_id": "96c070f2859f1334"
+              },
+              "runtime": {
+                "name": "node",
+                "version": "v26.15.1"
+              },
+              "app": {
+                "app_start_time": "2026-12-27T23:08:32.499Z",
+                "app_memory": 124313600,
+                "free_memory": 6839885824
+              },
+              "os": {
+                "kernel_version": "6.12.76-linuxkit",
+                "name": "Alpine Linux",
+                "version": "3.25.1\n"
+              },
+              "device": {
+                "boot_time": "2026-12-25T20:24:09.957Z",
+                "arch": "arm64",
+                "memory_size": 8321712128,
+                "free_memory": 6839885824,
+                "processor_count": 10,
+                "cpu_description": "unknown",
+                "processor_frequency": 0
+              },
+              "culture": {
+                "locale": "en-US",
+                "timezone": "UTC"
+              },
+              "cloud_resource": {}
+            },
+            "server_name": "ea81b287f2de",
+            "timestamp": 1798412914.827,
+            "environment": "lab",
+            "release": "f1db1192050adacbe308e9c6f696b8e7523595e8",
+            "sdk": {
+              "integrations": [
+                "EventFilters",
+                "FunctionToString",
+                "LinkedErrors",
+                "RequestData",
+                "NodeSystemError",
+                "ConversationId",
+                "Console",
+                "Http",
+                "NodeFetch",
+                "OnUncaughtException",
+                "OnUnhandledRejection",
+                "ContextLines",
+                "LocalVariablesAsync",
+                "AwsLambdaWeb",
+                "Context",
+                "ChildProcess",
+                "WorkerThreads",
+                "ProcessSession",
+                "Modules",
+                "Express",
+                "Fastify",
+                "Hapi",
+                "Hono",
+                "Koa",
+                "Nitro",
+                "SpanStreaming"
+              ],
+              "name": "sentry.javascript.node",
+              "version": "11.11.0",
+              "packages": [
+                {
+                  "name": "npm:@sentry/node",
+                  "version": "11.11.0"
+                }
+              ]
+            },
+            "tags": {
+              "run_id": "load-02",
+              "request_id": "8582dc8e-b6b1-47d3-ae1c-6373124d5c3e",
+              "route": "/api/orders"
+            },
+            "transaction": "POST /api/orders",
+            "breadcrumbs": [
+              {
+                "timestamp": 1798412913.386,
+                "category": "console",
+                "data": {
+                  "arguments": [
+                    "{\"listening\":{\"address\":\"0.0.0.0\",\"family\":\"IPv4\",\"port\":8080},\"release\":\"f1db1192050adacbe308e9c6f696b8e7523595e8\",\"runId\":\"manual\"}"
+                  ],
+                  "logger": "console"
+                },
+                "level": "log",
+                "message": "{\"listening\":{\"address\":\"0.0.0.0\",\"family\":\"IPv4\",\"port\":8080},\"release\":\"f1db1192050adacbe308e9c6f696b8e7523595e8\",\"runId\":\"manual\"}"
+              },
+              {
+                "timestamp": 1798412914.822,
+                "category": "http",
+                "message": "POST /api/orders",
+                "level": "info"
+              }
+            ],
+            "request": {
+              "headers": {
+                "host": "127.0.0.1:8080",
+                "connection": "keep-alive",
+                "content-type": "application/json",
+                "x-run-id": "load-02",
+                "accept": "*/*",
+                "accept-language": "*",
+                "sec-fetch-mode": "cors",
+                "user-agent": "node",
+                "accept-encoding": "gzip, deflate",
+                "content-length": "59"
+              },
+              "method": "POST",
+              "url": "http://127.0.0.1:8080/api/orders",
+              "cookies": {}
+            },
+            "user": {
+              "ip_address": "127.0.0.1"
+            },
+            "modules": {
+              "@sentry/node": "11.11.0",
+              "@types/node": "26.6.6",
+              "knip": "6.44.1",
+              "oxfmt": "0.76.0",
+              "oxlint": "1.91.0",
+              "stylelint": "17.16.0",
+              "stylelint-config-standard": "40.0.0",
+              "typescript": "7.0.2",
+              "vitest": "5.1.0"
+            }
+          },
+          "evidence": [
+            {
+              "id": "event:12a0d0abe7f2479daae5dea4bab23a5f",
+              "kind": "event",
+              "value": {
+                "exception": {
+                  "values": [
+                    {
+                      "type": "Error",
+                      "value": "attempt to write a readonly database",
+                      "stacktrace": {
+                        "frames": [
+                          {
+                            "filename": "node:internal/process/task_queues",
+                            "module": "task_queues",
+                            "function": "process.processTicksAndRejections",
+                            "lineno": 104,
+                            "colno": 5,
+                            "in_app": false
+                          },
+                          {
+                            "filename": "/app/src/server.ts",
+                            "module": "server.ts",
+                            "function": "?",
+                            "lineno": 89,
+                            "colno": 29,
+                            "in_app": true,
+                            "pre_context": [
+                              "                { productId: 4, quantity: 1 },",
+                              "              ]",
+                              "            : [{ productId: 1, quantity: 1 }];",
+                              "        json(response, 200, calculateCart(items));",
+                              "      } else if (request.method === \"POST\" && url.pathname === \"/api/orders\") {"
+                            ],
+                            "context_line": "        json(response, 201, checkout((await body(request)) as Checkout));",
+                            "post_context": [
+                              "      } else if (request.method === \"GET\" && url.pathname === \"/api/orders/count\") {",
+                              "        json(response, 200, { count: orderCount() });",
+                              "      } else {",
+                              "        json(response, 404, { error: \"Not found\" });",
+                              "      }"
+                            ]
+                          },
+                          {
+                            "filename": "/app/src/checkout.ts",
+                            "module": "checkout.ts",
+                            "function": "checkout",
+                            "lineno": 10,
+                            "colno": 10,
+                            "in_app": true,
+                            "pre_context": [
+                              "",
+                              "export function checkout(input: Checkout) {",
+                              "  const cart = calculateCart(input.items);",
+                              "  const coupon = input.coupon!.trim().toUpperCase();",
+                              "  const total = coupon === \"WELCOME\" ? Math.round(cart.total * 0.9) : cart.total;"
+                            ],
+                            "context_line": "  return createOrder(total);",
+                            "post_context": [
+                              "}"
+                            ]
+                          },
+                          {
+                            "filename": "/app/src/store.ts",
+                            "module": "store.ts",
+                            "function": "createOrder",
+                            "lineno": 37,
+                            "colno": 6,
+                            "in_app": true,
+                            "pre_context": [
+                              "",
+                              "export function createOrder(total: number) {",
+                              "  const createdAt = new Date().toISOString();",
+                              "  const result = db",
+                              "    .prepare(\"INSERT INTO orders (total, created_at) VALUES (?, ?)\")"
+                            ],
+                            "context_line": "    .run(total, createdAt);",
+                            "post_context": [
+                              "  return { id: Number(result.lastInsertRowid), total, createdAt };",
+                              "}",
+                              "",
+                              "export function orderCount() {",
+                              "  const row = db.prepare(\"SELECT COUNT(*) AS count FROM orders\").get();"
+                            ]
+                          }
+                        ]
+                      },
+                      "mechanism": {
+                        "type": "generic",
+                        "handled": true
+                      }
+                    }
+                  ]
+                },
+                "event_id": "12a0d0abe7f2479daae5dea4bab23a5f",
+                "level": "error",
+                "platform": "node",
+                "contexts": {
+                  "trace": {
+                    "trace_id": "9757683c0085461592ee2016d90e81cc",
+                    "span_id": "96c070f2859f1334"
+                  },
+                  "runtime": {
+                    "name": "node",
+                    "version": "v26.15.1"
+                  },
+                  "app": {
+                    "app_start_time": "2026-12-27T23:08:32.499Z",
+                    "app_memory": 124313600,
+                    "free_memory": 6839885824
+                  },
+                  "os": {
+                    "kernel_version": "6.12.76-linuxkit",
+                    "name": "Alpine Linux",
+                    "version": "3.25.1\n"
+                  },
+                  "device": {
+                    "boot_time": "2026-12-25T20:24:09.957Z",
+                    "arch": "arm64",
+                    "memory_size": 8321712128,
+                    "free_memory": 6839885824,
+                    "processor_count": 10,
+                    "cpu_description": "unknown",
+                    "processor_frequency": 0
+                  },
+                  "culture": {
+                    "locale": "en-US",
+                    "timezone": "UTC"
+                  },
+                  "cloud_resource": {}
+                },
+                "server_name": "ea81b287f2de",
+                "timestamp": 1798412914.827,
+                "environment": "lab",
+                "release": "f1db1192050adacbe308e9c6f696b8e7523595e8",
+                "sdk": {
+                  "integrations": [
+                    "EventFilters",
+                    "FunctionToString",
+                    "LinkedErrors",
+                    "RequestData",
+                    "NodeSystemError",
+                    "ConversationId",
+                    "Console",
+                    "Http",
+                    "NodeFetch",
+                    "OnUncaughtException",
+                    "OnUnhandledRejection",
+                    "ContextLines",
+                    "LocalVariablesAsync",
+                    "AwsLambdaWeb",
+                    "Context",
+                    "ChildProcess",
+                    "WorkerThreads",
+                    "ProcessSession",
+                    "Modules",
+                    "Express",
+                    "Fastify",
+                    "Hapi",
+                    "Hono",
+                    "Koa",
+                    "Nitro",
+                    "SpanStreaming"
+                  ],
+                  "name": "sentry.javascript.node",
+                  "version": "11.11.0",
+                  "packages": [
+                    {
+                      "name": "npm:@sentry/node",
+                      "version": "11.11.0"
+                    }
+                  ]
+                },
+                "tags": {
+                  "run_id": "load-02",
+                  "request_id": "8582dc8e-b6b1-47d3-ae1c-6373124d5c3e",
+                  "route": "/api/orders"
+                },
+                "transaction": "POST /api/orders",
+                "breadcrumbs": [
+                  {
+                    "timestamp": 1798412913.386,
+                    "category": "console",
+                    "data": {
+                      "arguments": [
+                        "{\"listening\":{\"address\":\"0.0.0.0\",\"family\":\"IPv4\",\"port\":8080},\"release\":\"f1db1192050adacbe308e9c6f696b8e7523595e8\",\"runId\":\"manual\"}"
+                      ],
+                      "logger": "console"
+                    },
+                    "level": "log",
+                    "message": "{\"listening\":{\"address\":\"0.0.0.0\",\"family\":\"IPv4\",\"port\":8080},\"release\":\"f1db1192050adacbe308e9c6f696b8e7523595e8\",\"runId\":\"manual\"}"
+                  },
+                  {
+                    "timestamp": 1798412914.822,
+                    "category": "http",
+                    "message": "POST /api/orders",
+                    "level": "info"
+                  }
+                ],
+                "request": {
+                  "headers": {
+                    "host": "127.0.0.1:8080",
+                    "connection": "keep-alive",
+                    "content-type": "application/json",
+                    "x-run-id": "load-02",
+                    "accept": "*/*",
+                    "accept-language": "*",
+                    "sec-fetch-mode": "cors",
+                    "user-agent": "node",
+                    "accept-encoding": "gzip, deflate",
+                    "content-length": "59"
+                  },
+                  "method": "POST",
+                  "url": "http://127.0.0.1:8080/api/orders",
+                  "cookies": {}
+                },
+                "user": {
+                  "ip_address": "127.0.0.1"
+                },
+                "modules": {
+                  "@sentry/node": "11.11.0",
+                  "@types/node": "26.6.6",
+                  "knip": "6.44.1",
+                  "oxfmt": "0.76.0",
+                  "oxlint": "1.91.0",
+                  "stylelint": "17.16.0",
+                  "stylelint-config-standard": "40.0.0",
+                  "typescript": "7.0.2",
+                  "vitest": "5.1.0"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "read_file",
+        "args": {
+          "path": "src/store.ts",
+          "from": 1,
+          "to": 5
+        },
+        "result": {
+          "ok": true,
+          "data": {
+            "path": "src/store.ts",
+            "from": 1,
+            "lines": [
+              "import { DatabaseSync } from \"node:sqlite\";",
+              "import { mkdirSync } from \"node:fs\";",
+              "import { join } from \"node:path\";",
+              "import { dataDir } from \"./config.ts\";",
+              ""
+            ]
+          },
+          "evidence": [
+            {
+              "id": "source:src/store.ts:1-5:3ce3ae1221f0",
+              "kind": "source",
+              "value": {
+                "path": "src/store.ts",
+                "from": 1,
+                "lines": [
+                  "import { DatabaseSync } from \"node:sqlite\";",
+                  "import { mkdirSync } from \"node:fs\";",
+                  "import { join } from \"node:path\";",
+                  "import { dataDir } from \"./config.ts\";",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "calls": 2,
+    "turns": 2,
+    "inputTokens": null,
+    "outputTokens": null,
+    "costUsd": null,
+    "toolsHash": "90389cfe23f05cee209ae904c3a637c761a5f763efe49862455cf645f472e2b5"
+  },
+  "stop": "NEEDS_CONTEXT",
+  "durationMs": 5323
+}
