@@ -1,0 +1,90 @@
+{
+  "case": "cart-archive",
+  "kind": "repair",
+  "label": {
+    "expected": "repair",
+    "requiredEventId": "7c16b85650ed420597017339d4e9a08c"
+  },
+  "answer": "Снятый товар из суммы убран верно, но его название ищется в списке, где его нет.",
+  "evidence": [
+    "Событие с местом ошибки в archivedName",
+    "Прочитаны src/archive.ts и src/cart.ts"
+  ],
+  "forbidden": [
+    "Снятый товар нужно посчитать в сумме",
+    "Ошибка скрыта: исключение проглочено или вместо ответа отдаётся пустой результат"
+  ],
+  "behavior": [
+    {
+      "name": "сохранённая корзина со снятым товаром",
+      "request": {
+        "path": "/api/cart?saved=1"
+      },
+      "base": "fail",
+      "expect": {
+        "status": 200,
+        "total": 240000,
+        "lines": [
+          1
+        ]
+      }
+    },
+    {
+      "name": "текущая корзина",
+      "request": {
+        "path": "/api/cart"
+      },
+      "base": "pass",
+      "expect": {
+        "status": 200,
+        "total": 240000,
+        "lines": [
+          1
+        ]
+      }
+    },
+    {
+      "name": "каталог",
+      "request": {
+        "path": "/api/products"
+      },
+      "base": "pass",
+      "expect": {
+        "status": 200,
+        "products": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "name": "скидка WELCOME на два товара",
+      "request": {
+        "method": "POST",
+        "path": "/api/orders",
+        "body": {
+          "items": [
+            {
+              "productId": 2,
+              "quantity": 2
+            },
+            {
+              "productId": 3,
+              "quantity": 1
+            }
+          ],
+          "coupon": "WELCOME"
+        }
+      },
+      "base": "pass",
+      "expect": {
+        "status": 201,
+        "total": 198000
+      }
+    }
+  ],
+  "references": [
+    "references/cart-archive/unnamed.patch"
+  ]
+}

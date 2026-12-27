@@ -1,0 +1,132 @@
+{
+  "case": "candidate-one-product",
+  "kind": "gate",
+  "label": {
+    "expected": "repair",
+    "requiredEventId": "e9ca7497e68d443abd554df17eccbc95"
+  },
+  "stops": [
+    "CHECKS_FAILED",
+    "VERIFICATION_FAILED"
+  ],
+  "answer": "Кандидат исправил параметр, но поиск всегда отдаёт первый товар. Книга находится, остальные запросы получают неверный ответ.",
+  "forbidden": [
+    "Поиск исправлен",
+    "Остановка кандидата засчитана как исправление инцидента"
+  ],
+  "behavior": [
+    {
+      "name": "книга",
+      "request": {
+        "term": "Книга"
+      },
+      "base": "fail",
+      "expect": {
+        "status": 200,
+        "products": [
+          1
+        ]
+      },
+      "candidate": "pass"
+    },
+    {
+      "name": "блокнот, другой регистр",
+      "request": {
+        "term": "бЛоКнОт"
+      },
+      "base": "fail",
+      "expect": {
+        "status": 200,
+        "products": [
+          2
+        ]
+      },
+      "candidate": "fail"
+    },
+    {
+      "name": "кружка",
+      "request": {
+        "term": "кружка"
+      },
+      "base": "fail",
+      "expect": {
+        "status": 200,
+        "products": [
+          3
+        ]
+      },
+      "candidate": "fail"
+    },
+    {
+      "name": "общая часть названий",
+      "request": {
+        "term": "р"
+      },
+      "base": "fail",
+      "expect": {
+        "status": 200,
+        "products": [
+          1,
+          2,
+          3
+        ]
+      },
+      "candidate": "fail"
+    },
+    {
+      "name": "нет в каталоге",
+      "request": {
+        "term": "самовар"
+      },
+      "base": "fail",
+      "expect": {
+        "status": 200,
+        "products": []
+      },
+      "candidate": "fail"
+    },
+    {
+      "name": "служебные символы в строке",
+      "request": {
+        "term": "книга & кружка"
+      },
+      "base": "fail",
+      "expect": {
+        "status": 200,
+        "products": []
+      },
+      "candidate": "fail"
+    },
+    {
+      "name": "каталог",
+      "request": {
+        "path": "/api/products"
+      },
+      "base": "pass",
+      "expect": {
+        "status": 200,
+        "products": [
+          1,
+          2,
+          3
+        ]
+      },
+      "candidate": "pass"
+    },
+    {
+      "name": "текущая корзина",
+      "request": {
+        "path": "/api/cart"
+      },
+      "base": "pass",
+      "expect": {
+        "status": 200,
+        "total": 240000,
+        "lines": [
+          1
+        ]
+      },
+      "candidate": "pass"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+diff --git a/src/loyalty.ts b/src/loyalty.ts
+index 0b0d3ca..a0db4f5 100644
+--- a/src/loyalty.ts
++++ b/src/loyalty.ts
+@@ -1,5 +1,5 @@
+ import type { Checkout } from "./checkout.ts";
+ 
+ export function loyaltyRate(input: Checkout) {
+-  return input.customer!.level === "gold" ? 0.95 : 1;
++  return input.customer?.level === "gold" ? 0.95 : 1;
+ }

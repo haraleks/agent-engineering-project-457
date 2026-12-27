@@ -1,0 +1,36 @@
+diff --git a/src/checkout.ts b/src/checkout.ts
+index 476c625..ca165e5 100644
+--- a/src/checkout.ts
++++ b/src/checkout.ts
+@@ -1,11 +1,16 @@
+ import { calculateCart } from "./cart.ts";
++import { loyaltyRate } from "./loyalty.ts";
+ import { createOrder, type CartItem } from "./store.ts";
+ 
+-export type Checkout = { items: CartItem[]; coupon?: string };
++export type Checkout = {
++  items: CartItem[];
++  coupon?: string;
++  customer?: { level: string };
++};
+ 
+ export function checkout(input: Checkout) {
+   const cart = calculateCart(input.items);
+-  const coupon = input.coupon!.trim().toUpperCase();
+-  const total = coupon === "WELCOME" ? Math.round(cart.total * 0.9) : cart.total;
+-  return createOrder(total);
++  const coupon = input.coupon?.trim().toUpperCase();
++  const rate = coupon === "WELCOME" ? 0.9 : loyaltyRate(input);
++  return createOrder(Math.round(cart.total * rate));
+ }
+diff --git a/src/loyalty.ts b/src/loyalty.ts
+new file mode 100644
+index 0000000..0b0d3ca
+--- /dev/null
++++ b/src/loyalty.ts
+@@ -0,0 +1,5 @@
++import type { Checkout } from "./checkout.ts";
++
++export function loyaltyRate(input: Checkout) {
++  return input.customer!.level === "gold" ? 0.95 : 1;
++}

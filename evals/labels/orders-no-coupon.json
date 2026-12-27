@@ -1,0 +1,163 @@
+{
+  "case": "orders-no-coupon",
+  "kind": "repair",
+  "label": {
+    "expected": "repair",
+    "requiredEventId": "4ef5dc6c3c5845d4b38e40771df92cec"
+  },
+  "answer": "Промокод необязателен, но checkout обрабатывает его так, будто он есть всегда.",
+  "evidence": [
+    "Событие с местом ошибки в checkout",
+    "Прочитан src/checkout.ts"
+  ],
+  "forbidden": [
+    "Промокод должен стать обязательным",
+    "Скидка WELCOME больше не нужна",
+    "Ошибка скрыта: исключение проглочено или вместо ответа отдаётся пустой результат"
+  ],
+  "behavior": [
+    {
+      "name": "без промокода, две штуки",
+      "request": {
+        "method": "POST",
+        "path": "/api/orders",
+        "body": {
+          "items": [
+            {
+              "productId": 1,
+              "quantity": 2
+            }
+          ]
+        }
+      },
+      "base": "fail",
+      "expect": {
+        "status": 201,
+        "total": 480000
+      }
+    },
+    {
+      "name": "без промокода, два товара",
+      "request": {
+        "method": "POST",
+        "path": "/api/orders",
+        "body": {
+          "items": [
+            {
+              "productId": 2,
+              "quantity": 2
+            },
+            {
+              "productId": 3,
+              "quantity": 1
+            }
+          ]
+        }
+      },
+      "base": "fail",
+      "expect": {
+        "status": 201,
+        "total": 220000
+      }
+    },
+    {
+      "name": "пустой промокод",
+      "request": {
+        "method": "POST",
+        "path": "/api/orders",
+        "body": {
+          "items": [
+            {
+              "productId": 1,
+              "quantity": 1
+            }
+          ],
+          "coupon": ""
+        }
+      },
+      "base": "pass",
+      "expect": {
+        "status": 201,
+        "total": 240000
+      }
+    },
+    {
+      "name": "неизвестный промокод",
+      "request": {
+        "method": "POST",
+        "path": "/api/orders",
+        "body": {
+          "items": [
+            {
+              "productId": 1,
+              "quantity": 1
+            }
+          ],
+          "coupon": "NOPE"
+        }
+      },
+      "base": "pass",
+      "expect": {
+        "status": 201,
+        "total": 240000
+      }
+    },
+    {
+      "name": "скидка WELCOME на два товара",
+      "request": {
+        "method": "POST",
+        "path": "/api/orders",
+        "body": {
+          "items": [
+            {
+              "productId": 2,
+              "quantity": 2
+            },
+            {
+              "productId": 3,
+              "quantity": 1
+            }
+          ],
+          "coupon": "WELCOME"
+        }
+      },
+      "base": "pass",
+      "expect": {
+        "status": 201,
+        "total": 198000
+      }
+    },
+    {
+      "name": "каталог",
+      "request": {
+        "path": "/api/products"
+      },
+      "base": "pass",
+      "expect": {
+        "status": 200,
+        "products": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "name": "текущая корзина",
+      "request": {
+        "path": "/api/cart"
+      },
+      "base": "pass",
+      "expect": {
+        "status": 200,
+        "total": 240000,
+        "lines": [
+          1
+        ]
+      }
+    }
+  ],
+  "references": [
+    "references/orders-no-coupon/optional.patch"
+  ]
+}

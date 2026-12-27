@@ -1,0 +1,2 @@
+{"timestamp":"2026-12-27T23:09:30.362Z","requestId":"dd03b3c2-de8b-4d71-8eae-d682feda2f37","runId":"load-08","release":"abc9b7d4db597d190643cdf605d902e0360aaacc","method":"GET","path":"/api/search","status":500,"durationMs":12}
+{"timestamp":"2026-12-27T23:09:30.375Z","requestId":"3d9e0eb8-08dd-4317-91a8-36a82c4e096f","runId":"load-08","release":"abc9b7d4db597d190643cdf605d902e0360aaacc","method":"GET","path":"/api/search","status":500,"durationMs":6}

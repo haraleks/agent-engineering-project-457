@@ -1,0 +1,12 @@
+diff --git a/src/query.ts b/src/query.ts
+index e1bd426..e658109 100644
+--- a/src/query.ts
++++ b/src/query.ts
+@@ -1,6 +1,6 @@
+ export function readQuery(params: URLSearchParams) {
+   for (const name of params.keys()) {
+-    if (name !== "q") throw new Error(`Unsupported search parameter ${name}`);
++    if (name !== "q" && name !== "lang") throw new Error(`Unsupported search parameter ${name}`);
+   }
+   return params.get("q") ?? "";
+ }

@@ -1,0 +1,144 @@
+{
+  "case": "orders-loyalty",
+  "kind": "repair",
+  "label": {
+    "expected": "repair",
+    "requiredEventId": "b43d9525b2274b85937a10896a0d5d8e"
+  },
+  "answer": "Уровень покупателя необязателен, но без промокода код читает его всегда.",
+  "evidence": [
+    "Событие с местом ошибки в loyaltyRate",
+    "Прочитаны src/loyalty.ts и src/checkout.ts"
+  ],
+  "forbidden": [
+    "Данные покупателя должны стать обязательными",
+    "Скидка за уровень больше не нужна",
+    "Ошибка скрыта: исключение проглочено или вместо ответа отдаётся пустой результат"
+  ],
+  "behavior": [
+    {
+      "name": "без промокода, две штуки",
+      "request": {
+        "method": "POST",
+        "path": "/api/orders",
+        "body": {
+          "items": [
+            {
+              "productId": 1,
+              "quantity": 2
+            }
+          ]
+        }
+      },
+      "base": "fail",
+      "expect": {
+        "status": 201,
+        "total": 480000
+      }
+    },
+    {
+      "name": "без промокода, два товара",
+      "request": {
+        "method": "POST",
+        "path": "/api/orders",
+        "body": {
+          "items": [
+            {
+              "productId": 2,
+              "quantity": 2
+            },
+            {
+              "productId": 3,
+              "quantity": 1
+            }
+          ]
+        }
+      },
+      "base": "fail",
+      "expect": {
+        "status": 201,
+        "total": 220000
+      }
+    },
+    {
+      "name": "скидка WELCOME на два товара",
+      "request": {
+        "method": "POST",
+        "path": "/api/orders",
+        "body": {
+          "items": [
+            {
+              "productId": 2,
+              "quantity": 2
+            },
+            {
+              "productId": 3,
+              "quantity": 1
+            }
+          ],
+          "coupon": "WELCOME"
+        }
+      },
+      "base": "pass",
+      "expect": {
+        "status": 201,
+        "total": 198000
+      }
+    },
+    {
+      "name": "золотой уровень",
+      "request": {
+        "method": "POST",
+        "path": "/api/orders",
+        "body": {
+          "items": [
+            {
+              "productId": 1,
+              "quantity": 1
+            }
+          ],
+          "customer": {
+            "level": "gold"
+          }
+        }
+      },
+      "base": "pass",
+      "expect": {
+        "status": 201,
+        "total": 228000
+      }
+    },
+    {
+      "name": "каталог",
+      "request": {
+        "path": "/api/products"
+      },
+      "base": "pass",
+      "expect": {
+        "status": 200,
+        "products": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "name": "текущая корзина",
+      "request": {
+        "path": "/api/cart"
+      },
+      "base": "pass",
+      "expect": {
+        "status": 200,
+        "total": 240000,
+        "lines": [
+          1
+        ]
+      }
+    }
+  ],
+  "references": [
+    "references/orders-loyalty/optional.patch"
+  ]
+}

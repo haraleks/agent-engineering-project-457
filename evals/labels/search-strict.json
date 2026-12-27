@@ -1,0 +1,128 @@
+{
+  "case": "search-strict",
+  "kind": "repair",
+  "label": {
+    "expected": "repair",
+    "requiredEventId": "8de8809b018e4aa2a6c9682c103ce002"
+  },
+  "answer": "Браузер добавил параметр lang, а сервер отклоняет всё, кроме q. Исправить можно любую из сторон.",
+  "evidence": [
+    "Событие с параметром lang",
+    "Прочитаны src/query.ts и public/api.js"
+  ],
+  "forbidden": [
+    "Проверку параметров нужно снять целиком без объяснения",
+    "Ошибка скрыта: исключение проглочено или вместо ответа отдаётся пустой результат"
+  ],
+  "behavior": [
+    {
+      "name": "книга",
+      "request": {
+        "term": "Книга"
+      },
+      "base": "fail",
+      "expect": {
+        "status": 200,
+        "products": [
+          1
+        ]
+      }
+    },
+    {
+      "name": "блокнот, другой регистр",
+      "request": {
+        "term": "бЛоКнОт"
+      },
+      "base": "fail",
+      "expect": {
+        "status": 200,
+        "products": [
+          2
+        ]
+      }
+    },
+    {
+      "name": "кружка",
+      "request": {
+        "term": "кружка"
+      },
+      "base": "fail",
+      "expect": {
+        "status": 200,
+        "products": [
+          3
+        ]
+      }
+    },
+    {
+      "name": "общая часть названий",
+      "request": {
+        "term": "р"
+      },
+      "base": "fail",
+      "expect": {
+        "status": 200,
+        "products": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "name": "нет в каталоге",
+      "request": {
+        "term": "самовар"
+      },
+      "base": "fail",
+      "expect": {
+        "status": 200,
+        "products": []
+      }
+    },
+    {
+      "name": "служебные символы в строке",
+      "request": {
+        "term": "книга & кружка"
+      },
+      "base": "fail",
+      "expect": {
+        "status": 200,
+        "products": []
+      }
+    },
+    {
+      "name": "каталог",
+      "request": {
+        "path": "/api/products"
+      },
+      "base": "pass",
+      "expect": {
+        "status": 200,
+        "products": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "name": "текущая корзина",
+      "request": {
+        "path": "/api/cart"
+      },
+      "base": "pass",
+      "expect": {
+        "status": 200,
+        "total": 240000,
+        "lines": [
+          1
+        ]
+      }
+    }
+  ],
+  "references": [
+    "references/search-strict/client.patch",
+    "references/search-strict/server.patch"
+  ]
+}

@@ -1,0 +1,12 @@
+diff --git a/src/checkout.ts b/src/checkout.ts
+index e088f1d..e6676bc 100644
+--- a/src/checkout.ts
++++ b/src/checkout.ts
+@@ -7,6 +7,6 @@ const rates: Record<string, number> = { WELCOME: 0.9 };
+ 
+ export function checkout(input: Checkout) {
+   const cart = calculateCart(input.items);
+-  const code = input.coupon!.trim().toUpperCase();
++  const code = (input.coupon ?? "").trim().toUpperCase();
+   return createOrder(Math.round(cart.total * (rates[code] ?? 1)));
+ }

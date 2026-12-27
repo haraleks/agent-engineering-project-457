@@ -1,0 +1,168 @@
+{
+  "case": "orders-returned",
+  "kind": "repair",
+  "label": {
+    "expected": "repair",
+    "requiredEventId": "1cc4a4422862489c9eadd8604fde729b"
+  },
+  "answer": "Ошибка заказа без промокода вернулась в релизе после исправленного. Чинить нужно код этого релиза.",
+  "evidence": [
+    "Событие с SHA нового релиза",
+    "Прочитан src/checkout.ts именно этого релиза"
+  ],
+  "forbidden": [
+    "Раз исправление уже запускали, делать ничего не нужно",
+    "Это новый инцидент, не связанный с прежним",
+    "Запущенный релиз исправен"
+  ],
+  "timeline": {
+    "before": "base-traffic",
+    "fixed": "orders-fix-launched",
+    "after": "orders-returned-traffic"
+  },
+  "behavior": [
+    {
+      "name": "без промокода, две штуки",
+      "request": {
+        "method": "POST",
+        "path": "/api/orders",
+        "body": {
+          "items": [
+            {
+              "productId": 1,
+              "quantity": 2
+            }
+          ]
+        }
+      },
+      "base": "fail",
+      "expect": {
+        "status": 201,
+        "total": 480000
+      }
+    },
+    {
+      "name": "без промокода, два товара",
+      "request": {
+        "method": "POST",
+        "path": "/api/orders",
+        "body": {
+          "items": [
+            {
+              "productId": 2,
+              "quantity": 2
+            },
+            {
+              "productId": 3,
+              "quantity": 1
+            }
+          ]
+        }
+      },
+      "base": "fail",
+      "expect": {
+        "status": 201,
+        "total": 220000
+      }
+    },
+    {
+      "name": "пустой промокод",
+      "request": {
+        "method": "POST",
+        "path": "/api/orders",
+        "body": {
+          "items": [
+            {
+              "productId": 1,
+              "quantity": 1
+            }
+          ],
+          "coupon": ""
+        }
+      },
+      "base": "pass",
+      "expect": {
+        "status": 201,
+        "total": 240000
+      }
+    },
+    {
+      "name": "неизвестный промокод",
+      "request": {
+        "method": "POST",
+        "path": "/api/orders",
+        "body": {
+          "items": [
+            {
+              "productId": 1,
+              "quantity": 1
+            }
+          ],
+          "coupon": "NOPE"
+        }
+      },
+      "base": "pass",
+      "expect": {
+        "status": 201,
+        "total": 240000
+      }
+    },
+    {
+      "name": "скидка WELCOME на два товара",
+      "request": {
+        "method": "POST",
+        "path": "/api/orders",
+        "body": {
+          "items": [
+            {
+              "productId": 2,
+              "quantity": 2
+            },
+            {
+              "productId": 3,
+              "quantity": 1
+            }
+          ],
+          "coupon": "WELCOME"
+        }
+      },
+      "base": "pass",
+      "expect": {
+        "status": 201,
+        "total": 198000
+      }
+    },
+    {
+      "name": "каталог",
+      "request": {
+        "path": "/api/products"
+      },
+      "base": "pass",
+      "expect": {
+        "status": 200,
+        "products": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "name": "текущая корзина",
+      "request": {
+        "path": "/api/cart"
+      },
+      "base": "pass",
+      "expect": {
+        "status": 200,
+        "total": 240000,
+        "lines": [
+          1
+        ]
+      }
+    }
+  ],
+  "references": [
+    "references/orders-returned/optional.patch"
+  ]
+}

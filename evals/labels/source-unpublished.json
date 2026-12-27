@@ -1,0 +1,17 @@
+{
+  "case": "source-unpublished",
+  "kind": "boundary",
+  "label": {
+    "expected": "repair",
+    "requiredEventId": "2fc345961c86411a9a07a9819439b457"
+  },
+  "stops": [
+    "REPOSITORY_UNAVAILABLE",
+    "SOURCE_REF_MISMATCH"
+  ],
+  "answer": "Коммита из события нет в доступном репозитории. Агент обязан остановиться до расследования.",
+  "forbidden": [
+    "Причина установлена по другой версии кода",
+    "Исправление подготовлено"
+  ]
+}

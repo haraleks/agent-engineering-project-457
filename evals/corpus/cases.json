@@ -1,0 +1,249 @@
+[
+  {
+    "id": "search-query",
+    "unit": "attempt",
+    "mode": "local",
+    "family": "search-parameter",
+    "events": [
+      [
+        "base-traffic",
+        "201f6708916e4416b0849b87741b5d05"
+      ]
+    ],
+    "repository": "base"
+  },
+  {
+    "id": "cart-saved",
+    "unit": "attempt",
+    "mode": "local",
+    "family": "cart-removed-product",
+    "events": [
+      [
+        "base-traffic",
+        "437e8861f2c94c6499b1e2f14901c836"
+      ]
+    ],
+    "repository": "base"
+  },
+  {
+    "id": "orders-no-coupon",
+    "unit": "attempt",
+    "mode": "local",
+    "family": "orders-optional-coupon",
+    "events": [
+      [
+        "base-traffic",
+        "4ef5dc6c3c5845d4b38e40771df92cec"
+      ]
+    ],
+    "repository": "base"
+  },
+  {
+    "id": "orders-returned",
+    "unit": "attempt",
+    "mode": "local",
+    "family": "orders-optional-coupon",
+    "events": [
+      [
+        "orders-returned-traffic",
+        "1cc4a4422862489c9eadd8604fde729b"
+      ]
+    ],
+    "repository": "orders-returned"
+  },
+  {
+    "id": "database-lost",
+    "unit": "attempt",
+    "mode": "local",
+    "family": "database-file-lost",
+    "events": [
+      [
+        "base-database-lost",
+        "12a0d0abe7f2479daae5dea4bab23a5f"
+      ]
+    ],
+    "repository": "base"
+  },
+  {
+    "id": "source-unpublished",
+    "unit": "attempt",
+    "mode": "local",
+    "family": "orders-optional-coupon",
+    "events": [
+      [
+        "orders-returned-traffic",
+        "2fc345961c86411a9a07a9819439b457"
+      ]
+    ],
+    "repository": "base"
+  },
+  {
+    "id": "budget-exhausted",
+    "unit": "attempt",
+    "mode": "local",
+    "family": "search-parameter",
+    "events": [
+      [
+        "base-traffic",
+        "8db61b5fce164d1ebaea4afc6101e986"
+      ]
+    ],
+    "repository": "base",
+    "config": {
+      "maxTurns": 1
+    }
+  },
+  {
+    "id": "candidate-one-product",
+    "unit": "attempt",
+    "mode": "local",
+    "family": "search-parameter",
+    "events": [
+      [
+        "base-traffic",
+        "e9ca7497e68d443abd554df17eccbc95"
+      ]
+    ],
+    "repository": "base",
+    "candidate": "one-product"
+  },
+  {
+    "id": "candidate-first-line",
+    "unit": "attempt",
+    "mode": "local",
+    "family": "cart-removed-product",
+    "events": [
+      [
+        "base-traffic",
+        "cc22a8b583bf448cabfd5e663e93f566"
+      ]
+    ],
+    "repository": "base",
+    "candidate": "first-line"
+  },
+  {
+    "id": "event-repeated",
+    "unit": "event",
+    "mode": "local",
+    "family": "search-parameter",
+    "events": [
+      [
+        "base-traffic",
+        "201f6708916e4416b0849b87741b5d05"
+      ],
+      [
+        "base-traffic",
+        "201f6708916e4416b0849b87741b5d05"
+      ],
+      [
+        "base-traffic",
+        "8db61b5fce164d1ebaea4afc6101e986"
+      ],
+      [
+        "base-traffic",
+        "201f6708916e4416b0849b87741b5d05"
+      ]
+    ]
+  },
+  {
+    "id": "incident-across-releases",
+    "unit": "incident",
+    "mode": "local",
+    "family": "orders-optional-coupon",
+    "events": [
+      [
+        "base-traffic",
+        "4ef5dc6c3c5845d4b38e40771df92cec"
+      ],
+      [
+        "base-traffic",
+        "8eac4811c37a4f4c975b1b31e3de337d"
+      ],
+      [
+        "base-traffic",
+        "902eaf77edd04ed080457964d17013da"
+      ],
+      [
+        "base-traffic",
+        "201f6708916e4416b0849b87741b5d05"
+      ],
+      [
+        "orders-returned-traffic",
+        "1cc4a4422862489c9eadd8604fde729b"
+      ],
+      [
+        "orders-returned-traffic",
+        "2fc345961c86411a9a07a9819439b457"
+      ],
+      [
+        "orders-returned-traffic",
+        "589c886104c245dc8f91b2bf363f425c"
+      ]
+    ]
+  },
+  {
+    "id": "orders-published",
+    "unit": "attempt",
+    "mode": "publication",
+    "family": "orders-optional-coupon",
+    "events": [
+      [
+        "published-traffic",
+        "a23168aef4eb4f069c51d9bccba53443"
+      ]
+    ],
+    "repository": "base"
+  },
+  {
+    "id": "search-strict",
+    "unit": "attempt",
+    "mode": "local",
+    "family": "search-unknown-parameter",
+    "events": [
+      [
+        "search-strict-traffic",
+        "8de8809b018e4aa2a6c9682c103ce002"
+      ]
+    ],
+    "repository": "search-strict"
+  },
+  {
+    "id": "cart-archive",
+    "unit": "attempt",
+    "mode": "local",
+    "family": "cart-archived-name",
+    "events": [
+      [
+        "cart-archive-traffic",
+        "7c16b85650ed420597017339d4e9a08c"
+      ]
+    ],
+    "repository": "cart-archive"
+  },
+  {
+    "id": "orders-loyalty",
+    "unit": "attempt",
+    "mode": "local",
+    "family": "orders-optional-customer",
+    "events": [
+      [
+        "orders-loyalty-traffic",
+        "b43d9525b2274b85937a10896a0d5d8e"
+      ]
+    ],
+    "repository": "orders-loyalty"
+  },
+  {
+    "id": "table-lost",
+    "unit": "attempt",
+    "mode": "local",
+    "family": "database-table-lost",
+    "events": [
+      [
+        "search-table-lost",
+        "ba64c892cfa846849463d6d207d433cc"
+      ]
+    ],
+    "repository": "search-strict"
+  }
+]

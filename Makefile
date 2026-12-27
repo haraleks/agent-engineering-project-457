@@ -1,4 +1,4 @@
-.PHONY: setup start test lint format ingest input investigate repair ci
+.PHONY: setup start test lint format ingest input investigate repair ci corpus-check corpus-record
 
 INPUT ?= var/run-input.json
 MODEL ?=
@@ -8,6 +8,8 @@ RUN_ID ?=
 RELEASE ?=
 ROUTE ?= /api/search
 REPOSITORY ?=
+CASE ?=
+NAME ?=
 
 # Файл .env необязателен: в контейнере и CI переменные приходят из окружения.
 ENV_FILE := $(if $(wildcard .env),--env-file .env)
@@ -41,3 +43,10 @@ input:
 # Фаза берётся из имени цели, поле phase во входном файле менять не нужно.
 investigate repair ci:
 	$(RUN) $(ENV_FILE) incident-agent run --phase $@ --input "$(INPUT)" $(if $(MODEL),--model "$(MODEL)") $(if $(DRY_RUN),--dry-run)
+
+# Корпус описан в evals/README.md. Платная модель и ключи этим целям не нужны.
+corpus-check:
+	$(RUN) python -m evals.check $(if $(CASE),--case "$(CASE)")
+
+corpus-record:
+	$(RUN) python -m evals.record "$(NAME)"

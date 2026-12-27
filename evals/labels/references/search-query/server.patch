@@ -1,0 +1,13 @@
+diff --git a/src/search.ts b/src/search.ts
+index 7a93fda..76d2c61 100644
+--- a/src/search.ts
++++ b/src/search.ts
+@@ -1,7 +1,7 @@
+ import { products } from "./store.ts";
+ 
+ export function searchProducts(params: URLSearchParams) {
+-  const query = params.get("q");
++  const query = params.get("q") ?? params.get("query");
+   if (query === null) throw new Error("Missing required search parameter q");
+   return products().filter((product) => product.name.toLowerCase().includes(query.toLowerCase()));
+ }

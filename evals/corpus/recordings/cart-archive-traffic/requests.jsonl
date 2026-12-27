@@ -1,0 +1,4 @@
+{"timestamp":"2026-12-27T23:09:30.142Z","requestId":"4b603cee-9020-4217-b5f0-3db430dba602","runId":"load-06","release":"d25266eca1caa67ca21ff91d54b4c733342cb81d","method":"GET","path":"/api/cart","status":200,"durationMs":2}
+{"timestamp":"2026-12-27T23:09:30.173Z","requestId":"703731ea-53a8-4a2b-994c-c9d836e5a63d","runId":"load-06","release":"d25266eca1caa67ca21ff91d54b4c733342cb81d","method":"GET","path":"/api/cart","status":500,"durationMs":22}
+{"timestamp":"2026-12-27T23:09:30.178Z","requestId":"ec64e5db-463d-4f01-be6e-07f9d546d530","runId":"load-06","release":"d25266eca1caa67ca21ff91d54b4c733342cb81d","method":"GET","path":"/api/cart","status":200,"durationMs":1}
+{"timestamp":"2026-12-27T23:09:30.182Z","requestId":"1fee586b-57e8-4694-b236-a7d1838bd16f","runId":"load-06","release":"d25266eca1caa67ca21ff91d54b4c733342cb81d","method":"GET","path":"/api/cart","status":500,"durationMs":3}
