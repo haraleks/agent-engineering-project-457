@@ -79,6 +79,11 @@ def replay(run: dict[str, Any], behavior: list[dict[str, Any]]) -> dict[str, lis
     found: dict[str, list[str]] = {}
     with open_workspace(source, {"release": base}) as workspace:
         root = workspace.root
+        # По записям этого не проверить: в режиме files релиз события не равен SHA копии.
+        evidence = (run.get("investigation") or {}).get("evidence", [])
+        releases = {item["value"].get("release") for item in evidence if item["kind"] == "event"}
+        if releases != {base}:
+            found["event"] = ["повтор: событие относится к другому SHA"]
         problems = _evidence(root, run.get("investigation") or {})
         if problems:
             found["references"] = problems

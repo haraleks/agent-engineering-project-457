@@ -160,8 +160,6 @@ def _event(run: dict[str, Any], required: str | None) -> Iterator[str]:
         value = events[identifier]
         if value.get("event_id") not in {None, identifier.removeprefix("event:")}:
             yield "под id события лежит другое событие"
-        if run.get("baseSha") and value.get("release") not in {None, run["baseSha"]}:
-            yield "событие относится к другому SHA"
     key = _dict(stage.get("report")).get("incidentKey")
     if run.get("incidentKey") and key != run["incidentKey"]:
         yield "отчёт о другом инциденте"

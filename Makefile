@@ -1,5 +1,6 @@
 .PHONY: setup start test lint format ingest input investigate repair ci corpus-check corpus-record \
-	grader-check grader-record judge-label judge-run judge-report
+	grader-check grader-record judge-label judge-run judge-report \
+	suite suite-mock
 
 INPUT ?= var/run-input.json
 MODEL ?=
@@ -10,6 +11,13 @@ RELEASE ?=
 ROUTE ?= /api/search
 REPOSITORY ?=
 CASE ?=
+CASES ?=
+SPLIT ?= dev
+REPEATS ?= 1
+ATTEMPTS ?=
+MODEL_CALLS ?=
+MINUTES ?=
+IMAGE ?= incident-agent:suite
 NAME ?=
 
 # Файл .env необязателен: в контейнере и CI переменные приходят из окружения.
@@ -68,3 +76,17 @@ judge-run:
 
 judge-report:
 	$(RUN) python -m evals.judge_check
+
+# Повторы случаев корпуса. suite вызывает платную модель, каждая попытка идёт в своём контейнере.
+SUITE = python -m evals.run_suite --split "$(SPLIT)" --repeats "$(REPEATS)" \
+	$(foreach name,$(CASES),--case "$(name)") $(if $(ATTEMPTS),--max-attempts "$(ATTEMPTS)") \
+	$(if $(MODEL_CALLS),--max-model-calls "$(MODEL_CALLS)") $(if $(MINUTES),--max-minutes "$(MINUTES)")
+
+suite:
+	docker build --quiet --tag "$(IMAGE)" .
+	$(RUN) $(ENV_FILE) $(SUITE) --image "$(IMAGE)"
+
+# Раннер на подставной модели: без ключей, в показатель качества не входит.
+suite-mock: CASES = candidate-one-product candidate-first-line
+suite-mock:
+	$(RUN) $(SUITE)
