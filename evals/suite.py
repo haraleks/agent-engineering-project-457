@@ -14,12 +14,11 @@ from pydantic import Field
 from incident_agent.contracts import Config, Contract, Refusal, RunInput, digest, parse, parse_event
 from incident_agent.journal import write_atomically
 from incident_agent.models import check_model, mode_of
-from incident_agent.tools import tools_hash
 
 from .app import var_dir
 from .executor import Executor, ProcessExecutor, execute
 from .grade import grade
-from .provenance import agent_hash, commit, grader_hash
+from .provenance import commit, grader_hash
 from .replay import replay
 from .suite_report import report
 
@@ -80,6 +79,25 @@ def _corpus_hash(inputs: dict[str, dict[str, Any]]) -> str:
     )
 
 
+def _labels_hash(cases: list[Case]) -> str:
+    return digest(
+        [
+            {"id": case.id, "label": case.label, "behavior": case.behavior}
+            for case in sorted(cases, key=lambda case: case.id)
+        ]
+    )
+
+
+def measure(cases: list[dict[str, Any]]) -> dict[str, str]:
+    """Версии корпуса, разметки и грейдера, которые прогон этих случаев получил бы сейчас."""
+    parsed = [parse(Case, case) for case in cases]
+    return {
+        "corpusHash": _corpus_hash({case.id: case.input | {"dryRun": True} for case in parsed}),
+        "labelsHash": _labels_hash(parsed),
+        "graderHash": grader_hash(),
+    }
+
+
 def _joined(values: set[str]) -> str:
     return ", ".join(sorted(values))
 
@@ -127,19 +145,16 @@ class Suite:
         self.state: dict[str, Any] = {
             "suiteId": directory.name,
             "startedAt": datetime.now(UTC).isoformat(timespec="seconds"),
-            "version": agent_hash(),
+            # Настоящие значения даёт исполнитель: в образе кандидата они другие.
+            "version": None,
+            "candidate": None,
             "commit": commit(),
             "mode": _joined({mode_of(model) for model in models}),
             "model": _joined({model.id or model.provider for model in models}),
             "configHash": _config_hash(self.inputs),
-            "toolsHash": tools_hash(),
+            "toolsHash": None,
             "corpusHash": _corpus_hash(self.inputs),
-            "labelsHash": digest(
-                [
-                    {"id": case.id, "label": case.label, "behavior": case.behavior}
-                    for case in sorted(request.cases, key=lambda case: case.id)
-                ]
-            ),
+            "labelsHash": _labels_hash(request.cases),
             "graderHash": grader_hash(),
             "executor": executor.name,
             "applications": {
@@ -236,12 +251,14 @@ def suite(
     body: Any,
     executor: Executor | None = None,
     progress: Callable[[dict[str, Any]], None] | None = None,
+    candidate: str | None = None,
 ) -> dict[str, Any]:
     request = parse(SuiteInput, body)
     stamp = datetime.now(UTC).strftime("%Y%m%d-%H%M%S")
     directory = var_dir() / "suites" / f"{stamp}-{uuid4().hex[:6]}"
     prepared = Suite(request, executor or ProcessExecutor(), directory)
-    prepared.executor.check()
+    prepared.state |= prepared.executor.check()
+    prepared.state["candidate"] = candidate
     directory.mkdir(parents=True)
     return prepared.run(progress)
 

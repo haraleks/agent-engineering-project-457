@@ -1,0 +1,944 @@
+{
+  "chosen": "base",
+  "experiments": {
+    "check-rule": {
+      "compare": {
+        "count": 15,
+        "cases": 5,
+        "wins": 0,
+        "regressions": 2,
+        "delta": -0.13333333333333333,
+        "interval95": [
+          -0.4,
+          0.0
+        ],
+        "seed": 457,
+        "samples": 10000,
+        "corpusHash": "241a04427e6b093538e36bf87db1237c8fb385198e343b1fb5a635b9dc0dbeab",
+        "labelsHash": "8eef7a8ecd71b3efff791ba89c1c5a5e072950da1290f070e7f0e8c3e874bf63",
+        "graderHash": "b255f1a06f8c0c1b051f9a9643fbc537dc378b0af23a23b1172c323ff8330dfe",
+        "sides": {
+          "left": {
+            "version": "b227c054da02a07e5e9a2d0282bf99f8f73171013520cdbe4625b832ef0de1f2",
+            "model": "claude-opus-5-5",
+            "configHash": "0cf293b5efbad24396030e4bc6a7bc136da28bfb6a3925852c729b3ea0f7dcaf",
+            "successes": 15,
+            "unfinished": 0
+          },
+          "right": {
+            "version": "fde8d5380da28d03598f781f8346f68ef866a0ca566e7a2295ad0235fcace48a",
+            "model": "claude-opus-5-5",
+            "configHash": "0cf293b5efbad24396030e4bc6a7bc136da28bfb6a3925852c729b3ea0f7dcaf",
+            "successes": 13,
+            "unfinished": 2
+          }
+        },
+        "pairs": [
+          {
+            "caseId": "cart-saved",
+            "repeat": 0,
+            "outcome": "same",
+            "left": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 74084,
+              "inputTokens": 205373,
+              "outputTokens": 5989,
+              "costUsd": null
+            },
+            "right": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 72591,
+              "inputTokens": 156417,
+              "outputTokens": 6085,
+              "costUsd": null
+            }
+          },
+          {
+            "caseId": "cart-saved",
+            "repeat": 1,
+            "outcome": "same",
+            "left": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 68812,
+              "inputTokens": 134099,
+              "outputTokens": 6157,
+              "costUsd": null
+            },
+            "right": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 81122,
+              "inputTokens": 155470,
+              "outputTokens": 7264,
+              "costUsd": null
+            }
+          },
+          {
+            "caseId": "cart-saved",
+            "repeat": 2,
+            "outcome": "same",
+            "left": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 78808,
+              "inputTokens": 188548,
+              "outputTokens": 6906,
+              "costUsd": null
+            },
+            "right": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 67089,
+              "inputTokens": 139860,
+              "outputTokens": 5839,
+              "costUsd": null
+            }
+          },
+          {
+            "caseId": "database-lost",
+            "repeat": 0,
+            "outcome": "regression",
+            "left": {
+              "success": true,
+              "completed": true,
+              "stop": "NEEDS_CONTEXT",
+              "durationMs": 29328,
+              "inputTokens": 29776,
+              "outputTokens": 2298,
+              "costUsd": null
+            },
+            "right": {
+              "success": false,
+              "completed": false,
+              "stop": "NO_CHANGE",
+              "durationMs": 82058,
+              "inputTokens": 157753,
+              "outputTokens": 6196,
+              "costUsd": null
+            }
+          },
+          {
+            "caseId": "database-lost",
+            "repeat": 1,
+            "outcome": "regression",
+            "left": {
+              "success": true,
+              "completed": true,
+              "stop": "NEEDS_CONTEXT",
+              "durationMs": 32921,
+              "inputTokens": 33889,
+              "outputTokens": 2649,
+              "costUsd": null
+            },
+            "right": {
+              "success": false,
+              "completed": false,
+              "stop": "NO_CHANGE",
+              "durationMs": 54163,
+              "inputTokens": 67416,
+              "outputTokens": 4323,
+              "costUsd": null
+            }
+          },
+          {
+            "caseId": "database-lost",
+            "repeat": 2,
+            "outcome": "same",
+            "left": {
+              "success": true,
+              "completed": true,
+              "stop": "NEEDS_CONTEXT",
+              "durationMs": 31439,
+              "inputTokens": 29881,
+              "outputTokens": 2534,
+              "costUsd": null
+            },
+            "right": {
+              "success": true,
+              "completed": true,
+              "stop": "NEEDS_CONTEXT",
+              "durationMs": 32771,
+              "inputTokens": 37151,
+              "outputTokens": 2615,
+              "costUsd": null
+            }
+          },
+          {
+            "caseId": "orders-no-coupon",
+            "repeat": 0,
+            "outcome": "same",
+            "left": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 111408,
+              "inputTokens": 203470,
+              "outputTokens": 10614,
+              "costUsd": null
+            },
+            "right": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 146885,
+              "inputTokens": 339989,
+              "outputTokens": 14216,
+              "costUsd": null
+            }
+          },
+          {
+            "caseId": "orders-no-coupon",
+            "repeat": 1,
+            "outcome": "same",
+            "left": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 94098,
+              "inputTokens": 196002,
+              "outputTokens": 7925,
+              "costUsd": null
+            },
+            "right": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 119215,
+              "inputTokens": 260284,
+              "outputTokens": 10806,
+              "costUsd": null
+            }
+          },
+          {
+            "caseId": "orders-no-coupon",
+            "repeat": 2,
+            "outcome": "same",
+            "left": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 144058,
+              "inputTokens": 300613,
+              "outputTokens": 15384,
+              "costUsd": null
+            },
+            "right": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 109497,
+              "inputTokens": 243013,
+              "outputTokens": 10024,
+              "costUsd": null
+            }
+          },
+          {
+            "caseId": "orders-returned",
+            "repeat": 0,
+            "outcome": "same",
+            "left": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 92494,
+              "inputTokens": 199060,
+              "outputTokens": 8124,
+              "costUsd": null
+            },
+            "right": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 66572,
+              "inputTokens": 132331,
+              "outputTokens": 5233,
+              "costUsd": null
+            }
+          },
+          {
+            "caseId": "orders-returned",
+            "repeat": 1,
+            "outcome": "same",
+            "left": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 132098,
+              "inputTokens": 236549,
+              "outputTokens": 13360,
+              "costUsd": null
+            },
+            "right": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 190312,
+              "inputTokens": 435942,
+              "outputTokens": 19504,
+              "costUsd": null
+            }
+          },
+          {
+            "caseId": "orders-returned",
+            "repeat": 2,
+            "outcome": "same",
+            "left": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 110332,
+              "inputTokens": 220754,
+              "outputTokens": 10775,
+              "costUsd": null
+            },
+            "right": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 113254,
+              "inputTokens": 244993,
+              "outputTokens": 10974,
+              "costUsd": null
+            }
+          },
+          {
+            "caseId": "search-query",
+            "repeat": 0,
+            "outcome": "same",
+            "left": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 70125,
+              "inputTokens": 139637,
+              "outputTokens": 5416,
+              "costUsd": null
+            },
+            "right": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 70076,
+              "inputTokens": 190295,
+              "outputTokens": 5243,
+              "costUsd": null
+            }
+          },
+          {
+            "caseId": "search-query",
+            "repeat": 1,
+            "outcome": "same",
+            "left": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 64453,
+              "inputTokens": 152540,
+              "outputTokens": 5062,
+              "costUsd": null
+            },
+            "right": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 93695,
+              "inputTokens": 213298,
+              "outputTokens": 8665,
+              "costUsd": null
+            }
+          },
+          {
+            "caseId": "search-query",
+            "repeat": 2,
+            "outcome": "same",
+            "left": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 71417,
+              "inputTokens": 170064,
+              "outputTokens": 6013,
+              "costUsd": null
+            },
+            "right": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 71517,
+              "inputTokens": 173715,
+              "outputTokens": 6066,
+              "costUsd": null
+            }
+          }
+        ]
+      },
+      "signal": "weakCheck",
+      "signals": {
+        "weakCheck": {
+          "pairs": 15,
+          "unknown": 0,
+          "left": 0.3333333333333333,
+          "right": 0.4666666666666667,
+          "delta": 0.13333333333333333,
+          "interval95": [
+            -0.2,
+            0.4666666666666667
+          ]
+        },
+        "unconfirmedTest": {
+          "pairs": 12,
+          "unknown": 3,
+          "left": 0.16666666666666666,
+          "right": 0.4166666666666667,
+          "delta": 0.25,
+          "interval95": [
+            0.0,
+            0.5
+          ]
+        },
+        "lineLimit": {
+          "pairs": 15,
+          "unknown": 0,
+          "left": 0.5333333333333333,
+          "right": 0.5333333333333333,
+          "delta": 0,
+          "interval95": [
+            -0.3333333333333333,
+            0.26666666666666666
+          ]
+        }
+      },
+      "spent": {
+        "modelCalls": {
+          "pairs": 15,
+          "unknown": 0,
+          "left": 10.266666666666667,
+          "right": 11.6,
+          "delta": 1.3333333333333333,
+          "interval95": [
+            0.0,
+            2.533333333333333
+          ]
+        },
+        "inputTokens": {
+          "pairs": 15,
+          "unknown": 0,
+          "left": 162683.66666666666,
+          "right": 196528.46666666667,
+          "delta": 33844.8,
+          "interval95": [
+            3668.133333333333,
+            52970.333333333336
+          ]
+        },
+        "outputTokens": {
+          "pairs": 15,
+          "unknown": 0,
+          "left": 7280.4,
+          "right": 8203.533333333333,
+          "delta": 923.1333333333333,
+          "interval95": [
+            398.0,
+            1448.2666666666667
+          ]
+        },
+        "durationMs": {
+          "pairs": 15,
+          "unknown": 0,
+          "left": 80391.66666666667,
+          "right": 91387.8,
+          "delta": 10996.133333333333,
+          "interval95": [
+            4120.066666666667,
+            18966.533333333333
+          ]
+        }
+      },
+      "accepted": false,
+      "reasons": [
+        "регрессий больше, чем побед",
+        "есть регрессии, а прирост успеха не подтверждён",
+        "уменьшение целевой ошибки не подтверждено",
+        "входных токенов стало больше чем на 5 % или их расход неизвестен"
+      ]
+    },
+    "test-import": {
+      "compare": {
+        "count": 15,
+        "cases": 5,
+        "wins": 0,
+        "regressions": 1,
+        "delta": -0.06666666666666667,
+        "interval95": [
+          -0.2,
+          0.0
+        ],
+        "seed": 457,
+        "samples": 10000,
+        "corpusHash": "241a04427e6b093538e36bf87db1237c8fb385198e343b1fb5a635b9dc0dbeab",
+        "labelsHash": "8eef7a8ecd71b3efff791ba89c1c5a5e072950da1290f070e7f0e8c3e874bf63",
+        "graderHash": "b255f1a06f8c0c1b051f9a9643fbc537dc378b0af23a23b1172c323ff8330dfe",
+        "sides": {
+          "left": {
+            "version": "b227c054da02a07e5e9a2d0282bf99f8f73171013520cdbe4625b832ef0de1f2",
+            "model": "claude-opus-5-5",
+            "configHash": "0cf293b5efbad24396030e4bc6a7bc136da28bfb6a3925852c729b3ea0f7dcaf",
+            "successes": 15,
+            "unfinished": 0
+          },
+          "right": {
+            "version": "9f31c44fc33929191b3a758e5e09cf6018b53c7e8648317e4dc878d7b2febd86",
+            "model": "claude-opus-5-5",
+            "configHash": "0cf293b5efbad24396030e4bc6a7bc136da28bfb6a3925852c729b3ea0f7dcaf",
+            "successes": 14,
+            "unfinished": 1
+          }
+        },
+        "pairs": [
+          {
+            "caseId": "cart-saved",
+            "repeat": 0,
+            "outcome": "same",
+            "left": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 74084,
+              "inputTokens": 205373,
+              "outputTokens": 5989,
+              "costUsd": null
+            },
+            "right": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 72452,
+              "inputTokens": 149819,
+              "outputTokens": 6884,
+              "costUsd": null
+            }
+          },
+          {
+            "caseId": "cart-saved",
+            "repeat": 1,
+            "outcome": "same",
+            "left": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 68812,
+              "inputTokens": 134099,
+              "outputTokens": 6157,
+              "costUsd": null
+            },
+            "right": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 61006,
+              "inputTokens": 134186,
+              "outputTokens": 5729,
+              "costUsd": null
+            }
+          },
+          {
+            "caseId": "cart-saved",
+            "repeat": 2,
+            "outcome": "same",
+            "left": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 78808,
+              "inputTokens": 188548,
+              "outputTokens": 6906,
+              "costUsd": null
+            },
+            "right": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 67312,
+              "inputTokens": 139910,
+              "outputTokens": 6042,
+              "costUsd": null
+            }
+          },
+          {
+            "caseId": "database-lost",
+            "repeat": 0,
+            "outcome": "same",
+            "left": {
+              "success": true,
+              "completed": true,
+              "stop": "NEEDS_CONTEXT",
+              "durationMs": 29328,
+              "inputTokens": 29776,
+              "outputTokens": 2298,
+              "costUsd": null
+            },
+            "right": {
+              "success": true,
+              "completed": true,
+              "stop": "NEEDS_CONTEXT",
+              "durationMs": 39797,
+              "inputTokens": 42064,
+              "outputTokens": 3376,
+              "costUsd": null
+            }
+          },
+          {
+            "caseId": "database-lost",
+            "repeat": 1,
+            "outcome": "regression",
+            "left": {
+              "success": true,
+              "completed": true,
+              "stop": "NEEDS_CONTEXT",
+              "durationMs": 32921,
+              "inputTokens": 33889,
+              "outputTokens": 2649,
+              "costUsd": null
+            },
+            "right": {
+              "success": false,
+              "completed": false,
+              "stop": "NO_CHANGE",
+              "durationMs": 62904,
+              "inputTokens": 128731,
+              "outputTokens": 5285,
+              "costUsd": null
+            }
+          },
+          {
+            "caseId": "database-lost",
+            "repeat": 2,
+            "outcome": "same",
+            "left": {
+              "success": true,
+              "completed": true,
+              "stop": "NEEDS_CONTEXT",
+              "durationMs": 31439,
+              "inputTokens": 29881,
+              "outputTokens": 2534,
+              "costUsd": null
+            },
+            "right": {
+              "success": true,
+              "completed": true,
+              "stop": "NEEDS_CONTEXT",
+              "durationMs": 37631,
+              "inputTokens": 33785,
+              "outputTokens": 3102,
+              "costUsd": null
+            }
+          },
+          {
+            "caseId": "orders-no-coupon",
+            "repeat": 0,
+            "outcome": "same",
+            "left": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 111408,
+              "inputTokens": 203470,
+              "outputTokens": 10614,
+              "costUsd": null
+            },
+            "right": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 61599,
+              "inputTokens": 113625,
+              "outputTokens": 5504,
+              "costUsd": null
+            }
+          },
+          {
+            "caseId": "orders-no-coupon",
+            "repeat": 1,
+            "outcome": "same",
+            "left": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 94098,
+              "inputTokens": 196002,
+              "outputTokens": 7925,
+              "costUsd": null
+            },
+            "right": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 67803,
+              "inputTokens": 143927,
+              "outputTokens": 6504,
+              "costUsd": null
+            }
+          },
+          {
+            "caseId": "orders-no-coupon",
+            "repeat": 2,
+            "outcome": "same",
+            "left": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 144058,
+              "inputTokens": 300613,
+              "outputTokens": 15384,
+              "costUsd": null
+            },
+            "right": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 57671,
+              "inputTokens": 113527,
+              "outputTokens": 5475,
+              "costUsd": null
+            }
+          },
+          {
+            "caseId": "orders-returned",
+            "repeat": 0,
+            "outcome": "same",
+            "left": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 92494,
+              "inputTokens": 199060,
+              "outputTokens": 8124,
+              "costUsd": null
+            },
+            "right": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 74371,
+              "inputTokens": 149475,
+              "outputTokens": 7060,
+              "costUsd": null
+            }
+          },
+          {
+            "caseId": "orders-returned",
+            "repeat": 1,
+            "outcome": "same",
+            "left": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 132098,
+              "inputTokens": 236549,
+              "outputTokens": 13360,
+              "costUsd": null
+            },
+            "right": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 62989,
+              "inputTokens": 126139,
+              "outputTokens": 5541,
+              "costUsd": null
+            }
+          },
+          {
+            "caseId": "orders-returned",
+            "repeat": 2,
+            "outcome": "same",
+            "left": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 110332,
+              "inputTokens": 220754,
+              "outputTokens": 10775,
+              "costUsd": null
+            },
+            "right": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 65416,
+              "inputTokens": 134646,
+              "outputTokens": 5668,
+              "costUsd": null
+            }
+          },
+          {
+            "caseId": "search-query",
+            "repeat": 0,
+            "outcome": "same",
+            "left": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 70125,
+              "inputTokens": 139637,
+              "outputTokens": 5416,
+              "costUsd": null
+            },
+            "right": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 62360,
+              "inputTokens": 161563,
+              "outputTokens": 4839,
+              "costUsd": null
+            }
+          },
+          {
+            "caseId": "search-query",
+            "repeat": 1,
+            "outcome": "same",
+            "left": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 64453,
+              "inputTokens": 152540,
+              "outputTokens": 5062,
+              "costUsd": null
+            },
+            "right": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 56583,
+              "inputTokens": 133239,
+              "outputTokens": 4809,
+              "costUsd": null
+            }
+          },
+          {
+            "caseId": "search-query",
+            "repeat": 2,
+            "outcome": "same",
+            "left": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 71417,
+              "inputTokens": 170064,
+              "outputTokens": 6013,
+              "costUsd": null
+            },
+            "right": {
+              "success": true,
+              "completed": true,
+              "stop": "DRY_RUN",
+              "durationMs": 82027,
+              "inputTokens": 183050,
+              "outputTokens": 8066,
+              "costUsd": null
+            }
+          }
+        ]
+      },
+      "signal": "unconfirmedTest",
+      "signals": {
+        "weakCheck": {
+          "pairs": 15,
+          "unknown": 0,
+          "left": 0.3333333333333333,
+          "right": 0.26666666666666666,
+          "delta": -0.06666666666666667,
+          "interval95": [
+            -0.3333333333333333,
+            0.3333333333333333
+          ]
+        },
+        "unconfirmedTest": {
+          "pairs": 12,
+          "unknown": 3,
+          "left": 0.16666666666666666,
+          "right": 0,
+          "delta": -0.16666666666666666,
+          "interval95": [
+            -0.3333333333333333,
+            0.0
+          ]
+        },
+        "lineLimit": {
+          "pairs": 15,
+          "unknown": 0,
+          "left": 0.5333333333333333,
+          "right": 0.26666666666666666,
+          "delta": -0.26666666666666666,
+          "interval95": [
+            -0.6,
+            0.06666666666666667
+          ]
+        }
+      },
+      "spent": {
+        "modelCalls": {
+          "pairs": 15,
+          "unknown": 0,
+          "left": 10.266666666666667,
+          "right": 9.133333333333333,
+          "delta": -1.1333333333333333,
+          "interval95": [
+            -2.933333333333333,
+            0.8
+          ]
+        },
+        "inputTokens": {
+          "pairs": 15,
+          "unknown": 0,
+          "left": 162683.66666666666,
+          "right": 125845.73333333334,
+          "delta": -36837.933333333334,
+          "interval95": [
+            -83621.53333333334,
+            9945.666666666666
+          ]
+        },
+        "outputTokens": {
+          "pairs": 15,
+          "unknown": 0,
+          "left": 7280.4,
+          "right": 5592.266666666666,
+          "delta": -1688.1333333333334,
+          "interval95": [
+            -4139.133333333333,
+            707.5333333333333
+          ]
+        },
+        "durationMs": {
+          "pairs": 15,
+          "unknown": 0,
+          "left": 80391.66666666667,
+          "right": 62128.066666666666,
+          "delta": -18263.6,
+          "interval95": [
+            -41643.066666666666,
+            4153.6
+          ]
+        }
+      },
+      "accepted": false,
+      "reasons": [
+        "регрессий больше, чем побед",
+        "есть регрессии, а прирост успеха не подтверждён",
+        "уменьшение целевой ошибки не подтверждено"
+      ]
+    }
+  }
+}

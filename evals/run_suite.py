@@ -9,6 +9,7 @@ from incident_agent.contracts import Refusal
 from incident_agent.process import handle_termination
 
 from .app import repository
+from .candidate import build
 from .cases import cases, label, suite_case
 from .executor import DockerExecutor, ProcessExecutor
 from .suite import load, suite
@@ -51,6 +52,7 @@ def main() -> None:
     parser.add_argument("--max-minutes", type=float)
     parser.add_argument("--attempt-minutes", type=float, default=30)
     parser.add_argument("--image", help="запускать попытки в контейнерах этого образа")
+    parser.add_argument("--candidate", help="версия из evals/experiments, образ соберётся сам")
     options = parser.parse_args()
     if options.report:
         print(report(load(options.report)))
@@ -60,7 +62,7 @@ def main() -> None:
     live = any("candidate" not in case for case in chosen)
     if live and options.max_attempts is None:
         parser.error("для платной модели задайте --max-attempts")
-    if live and not options.image:
+    if live and not (options.image or options.candidate):
         parser.error("для настоящей модели нужен --image: в процессе ей доступна разметка")
     for case in chosen:
         repository(case["repository"])
@@ -73,9 +75,12 @@ def main() -> None:
         "attemptTimeoutMs": round(options.attempt_minutes * 60_000),
     }
     handle_termination()
-    executor = DockerExecutor(options.image) if options.image else ProcessExecutor()
     try:
-        result = suite(body, executor, _progress)
+        if options.candidate:
+            executor = DockerExecutor(*build(options.candidate))
+        else:
+            executor = DockerExecutor(options.image) if options.image else ProcessExecutor()
+        result = suite(body, executor, _progress, options.candidate)
     except (Refusal, RuntimeError) as error:
         sys.exit(str(error))
     except KeyboardInterrupt:

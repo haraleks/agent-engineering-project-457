@@ -21,7 +21,7 @@ from uuid import uuid4
 from incident_agent.application import store_dir
 from incident_agent.models import KEYS
 
-from .provenance import PROJECT, agent_hash
+from .provenance import PROJECT, agent_hash, versions
 
 GRACE_SECONDS = 15
 # Токен GitHub пробному проходу не нужен, ключ получает только свой провайдер.
@@ -63,8 +63,8 @@ class ProcessExecutor:
 
     name = "process"
 
-    def check(self) -> None:
-        return
+    def check(self) -> dict[str, Any]:
+        return versions()
 
     @contextmanager
     def command(
@@ -85,11 +85,13 @@ class DockerExecutor:
 
     name = "docker"
 
-    def __init__(self, image: str) -> None:
+    def __init__(self, image: str, version: str | None = None) -> None:
         self.image = image
+        # Какой код агента ожидается в образе. По умолчанию тот, что лежит в репозитории.
+        self.version = version or agent_hash()
 
-    def check(self) -> None:
-        """Образ должен содержать тот же код агента, версия которого пишется в отчёт."""
+    def check(self) -> dict[str, Any]:
+        """Версии агента из самого образа. Чужой код под этим именем не запускается."""
         command = ["docker", "run", "--rm", "--network", "none", self.image]
         done = subprocess.run(
             [*command, ".venv/bin/python", "-m", "evals.provenance"],
@@ -99,8 +101,10 @@ class DockerExecutor:
         )
         if done.returncode:
             raise RuntimeError(f"образ {self.image} не запускается: {done.stderr.strip()[-300:]}")
-        if done.stdout.strip() != agent_hash():
+        found = json.loads(done.stdout)
+        if found["version"] != self.version:
             raise RuntimeError(f"в образе {self.image} другая версия агента, пересоберите его")
+        return found
 
     @contextmanager
     def command(
