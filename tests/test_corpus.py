@@ -130,7 +130,7 @@ def test_label_is_complete(case):
     if kind != "ingest":
         event = corpus.events(case)[-1]
         assert label["label"] == {"expected": EXPECTED[kind], "requiredEventId": event["event_id"]}
-        assert corpus.suite_case(case).keys() == {"id", "input", "label"}
+        assert corpus.suite_case(case).keys() - {"behavior"} == {"id", "input", "label"}
     if kind in {"repair", "publication"}:
         assert label["evidence"]
         assert label["references"]

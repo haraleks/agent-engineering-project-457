@@ -1,7 +1,6 @@
 """Проверка грейдера на правильных и испорченных результатах, таблица в reports/graders.md."""
 
 import argparse
-import hashlib
 import json
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -11,6 +10,7 @@ from typing import Any
 from .app import ROOT, repository
 from .cases import GITHUB, label
 from .grade import grade
+from .provenance import grader_hash
 from .remote import compare, snapshot
 from .replay import replay
 from .results import BAD, GOOD, Result, record
@@ -18,12 +18,6 @@ from .results import BAD, GOOD, Result, record
 WORKERS = 4
 REPORTS = ROOT.parent / "reports"
 LAYERS = {"records": "записи", "replay": "повтор", "remote": "GitHub"}
-
-
-def grader_hash() -> str:
-    """Версия грейдера: результаты разных версий сравнивать нельзя."""
-    files = ("grade.py", "replay.py", "remote.py", "behavior.py")
-    return hashlib.sha256(b"\0".join((ROOT / name).read_bytes() for name in files)).hexdigest()
 
 
 def assess(result: Result) -> dict[str, Any]:

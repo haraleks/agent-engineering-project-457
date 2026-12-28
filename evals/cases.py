@@ -107,4 +107,6 @@ def label(case_id: str) -> dict[str, Any]:
 
 def suite_case(case: dict[str, Any]) -> dict[str, Any]:
     """Случай операции suite. Метку получает измеритель, агенту передаётся только input."""
-    return {"id": case["id"], "input": run_input(case), "label": label(case["id"])["label"]}
+    known = label(case["id"])
+    value = {"id": case["id"], "input": run_input(case), "label": known["label"]}
+    return value | ({"behavior": known["behavior"]} if "behavior" in known else {})
