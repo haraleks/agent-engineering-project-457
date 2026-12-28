@@ -2,7 +2,14 @@
 
 [![hexlet-check](https://github.com/haraleks/agent-engineering-project-457/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/haraleks/agent-engineering-project-457/actions)
 
-Измеритель качества агента, который расследует ошибки магазина [incident-lab](https://github.com/hexlet-components/incident-lab) и готовит исправления. Сейчас в репозитории лежат базовая версия агента и корпус случаев. Грейдеры, раннер повторных запусков и эксперименты добавляются следующими шагами.
+Измеритель качества агента, который расследует ошибки магазина [incident-lab](https://github.com/hexlet-components/incident-lab) и готовит исправления. В репозитории лежат сам агент, корпус случаев, грейдеры, раннер повторных запусков и два эксперимента с выбором версии.
+
+| Что нужно | Где описано |
+| --- | --- |
+| Создать приложение, воспроизвести ошибку и получить issue и PR | [Установка](#установка) и [Полный проход](#полный-проход) |
+| Проверить корпус, грейдер и раннер без ключей | [Эвалы](#эвалы) |
+| Повторить эксперименты | [Эксперименты](#эксперименты) |
+| Готовые issue, PR и CI живого прохода | [Живой проход](#живой-проход) |
 
 Учебный проект Хекслета: https://ru.hexlet.io/programs/agent-engineering
 
@@ -19,7 +26,17 @@
 | SHA приложения с ошибками | `f1db1192050adacbe308e9c6f696b8e7523595e8` |
 | Модель | `claude-opus-5-5` |
 
-Проходы этой версии, ссылки на issue, PR и CI собраны в [reports/baseline.md](reports/baseline.md).
+### Живой проход
+
+Базовая версия прошла путь от события до PR с зелёным CI на `/api/orders`:
+
+- issue: https://github.com/haraleks/incident-lab/issues/8
+- PR: https://github.com/haraleks/incident-lab/pull/9
+- CI, проверка `check`: https://github.com/haraleks/incident-lab/actions/runs/52183398245/job/161365927606
+
+Первая попытка остановилась на `CI_FAILED` из-за уязвимой зависимости приложения. Все проходы, SHA и разбор этого сбоя лежат в [reports/baseline.md](reports/baseline.md).
+
+### Быстрая проверка
 
 Проверка кода, ключи не нужны:
 
@@ -38,18 +55,51 @@ make repair INPUT=var/input-search.json DRY_RUN=1
 
 Событие берётся из журнала `../incident-lab/var/events.jsonl`, другой путь задаёт `EVENTS`. Как получить журнал, описано в разделе «Полный проход». Результат с исходом `DRY_RUN` сохраняется в `var/runs/RUN_ID/result.json`.
 
-## Корпус
+## Эвалы
 
-Случаи для измерения агента, разметка и правила оценки описаны в [evals/README.md](evals/README.md). Проверка корпуса на настоящем приложении, без ключей и платной модели:
+Случаи, разметка, правила оценки, раннер и грейдер описаны в [evals/README.md](evals/README.md). Эти команды работают без ключей и платной модели, нужны Node 26 и pnpm:
+
+| Команда | Что проверяет |
+| --- | --- |
+| `make corpus-check` | Корпус на настоящем приложении: ошибки воспроизводятся, верные исправления проходят |
+| `make grader-check` | Грейдер на правильных и испорченных результатах, таблица в [reports/graders.md](reports/graders.md) |
+| `make suite-mock REPEATS=2 ATTEMPTS=3` | Раннер на подставной модели |
+| `make experiment-report` | Сравнение версий по сохранённым прогонам |
+
+Повторы на настоящей модели, каждая попытка в своём контейнере:
 
 ```bash
-make corpus-check
+make suite CASES=search-query REPEATS=3 ATTEMPTS=3
 ```
 
-HTTP-адаптер, который запускает `make start`, кроме операций агента выполняет `grade`, `judge` и `calibrate`. Проверка самого грейдера на правильных и испорченных результатах, таблица в [reports/graders.md](reports/graders.md):
+HTTP-адаптер, который запускает `make start`, кроме операций агента выполняет `grade`, `suite`, `compare`, `judge` и `calibrate`.
+
+## Эксперименты
+
+Гипотезы, версии и правило выбора записаны до прогонов в [evals/experiments/README.md](evals/experiments/README.md), результаты и решение лежат в [reports/experiments.md](reports/experiments.md).
+
+| Версия | Успехи на `dev`, 5 случаев по 3 раза | Регрессии | Входных токенов на попытку |
+| --- | --- | --- | --- |
+| `base` | 15 из 15 | | 162 684 |
+| `check-rule` | 13 из 15 | 2 | 196 528 |
+| `test-import` | 14 из 15 | 1 | 125 846 |
+
+Кандидаты прироста не дали, итоговой осталась базовая версия. На отложенной части она решила 4 случая из 4 за один проход. Случаев мало, поэтому это не оценка на любых инцидентах.
+
+Повторить один прогон, 15 платных попыток:
 
 ```bash
-make grader-check
+make experiment CANDIDATE=check-rule REPEATS=3 ATTEMPTS=15
+```
+
+`CANDIDATE` принимает `base`, `check-rule` и `test-import`. Образ собирается из базового коммита и патча кандидата, поэтому нужна полная история Git. Сохранить законченный прогон в `reports/experiments` и заново построить сравнение:
+
+```bash
+make experiment-save FROM=var/evals/suites/SUITE_ID
+```
+
+```bash
+make experiment-report
 ```
 
 ## Как это работает

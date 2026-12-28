@@ -7,9 +7,11 @@ import shutil
 import pytest
 
 from evals import candidate, experiment
+from evals.cases import LABELS
 from evals.compare import compare, interval
 from evals.experiment import choice, decide, difference
 from evals.provenance import PROJECT
+from evals.serve import OPERATIONS
 from evals.signals import SIGNALS
 from incident_agent.contracts import Refusal
 from incident_agent.server import check
@@ -44,6 +46,7 @@ RIGHT = state({"search": [1, 0, 0], "cart": [1, 1, 1], "order": [0, 0, 1]})
 
 def test_compare_counts_pairs():
     right = state({"search": [1, 0, 0], "cart": [1, 1, 1], "order": [1, 0, 0]})
+    assert "compare" in OPERATIONS
     result = check({"operation": "compare", "left": LEFT, "right": right})
     assert (result["count"], result["cases"]) == (9, 3)
     assert (result["wins"], result["regressions"]) == (1, 2)
@@ -237,3 +240,17 @@ def test_report_tables(monkeypatch):
     assert "| Победы, регрессии | 1, 1 |" in text
     assert "`unconfirmedTest` | 0 | | | неизвестно" in text
     assert "Итоговая версия: `base`." in text
+
+
+@pytest.mark.skipif(not LABELS.is_dir(), reason="в образе нет разметки")
+def test_committed_comparison_matches_saved_runs():
+    """Отчёт построен по лежащим рядом прогонам, а корпус и грейдер с тех пор прежние."""
+    states = {name: experiment.saved(name) for name in candidate.names()}
+    results = {
+        name: experiment.evaluate(states["base"], states[name], candidate.manifest(name)["signal"])
+        for name in list(states)[1:]
+    }
+    kept = json.loads((experiment.REPORTS / "comparison.json").read_text(encoding="utf-8"))
+    assert kept == {"chosen": choice(results), "experiments": results}
+    text = (experiment.REPORTS / "comparison.md").read_text(encoding="utf-8")
+    assert text == experiment.tables(states, results)
