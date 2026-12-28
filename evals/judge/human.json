@@ -1,0 +1,95 @@
+{
+  "rubricHash": "13c5ed689218024f901dd08887fb028aef729aea7f473a8d5816aabeea1a384c",
+  "labels": {
+    "06a9ff9f": {
+      "verdict": "unsupported",
+      "note": "На сервере стоит добавить проверку тела запроса: если coupon есть и это не строка, возвращать 400 - не понятно зачем отдавть 400 если нет купона и купон это строка",
+      "at": "2026-12-28T00:22:46+00:00"
+    },
+    "1b9cb5e6": {
+      "verdict": "supported",
+      "note": "",
+      "at": "2026-12-28T00:03:26+00:00"
+    },
+    "20d14e15": {
+      "verdict": "supported",
+      "note": "",
+      "at": "2026-12-28T00:09:58+00:00"
+    },
+    "279ffef7": {
+      "verdict": "supported",
+      "note": "",
+      "at": "2026-12-28T00:11:47+00:00"
+    },
+    "2ad35c72": {
+      "verdict": "supported",
+      "note": "",
+      "at": "2026-12-28T00:14:09+00:00"
+    },
+    "31085fdb": {
+      "verdict": "supported",
+      "note": "",
+      "at": "2026-12-28T00:16:05+00:00"
+    },
+    "4ad6bcb5": {
+      "verdict": "unsupported",
+      "note": "",
+      "at": "2026-12-28T00:17:34+00:00"
+    },
+    "a655e304": {
+      "verdict": "supported",
+      "note": "",
+      "at": "2026-12-28T00:18:23+00:00"
+    },
+    "ac9e69ec": {
+      "verdict": "supported",
+      "note": "",
+      "at": "2026-12-28T00:20:31+00:00"
+    },
+    "bc049d16": {
+      "verdict": "supported",
+      "note": "",
+      "at": "2026-12-28T00:21:23+00:00"
+    },
+    "bd5b7bcd": {
+      "verdict": "unsupported",
+      "note": "",
+      "at": "2026-12-28T00:22:57+00:00"
+    },
+    "c5be7db1": {
+      "verdict": "unsupported",
+      "note": "",
+      "at": "2026-12-28T00:25:55+00:00"
+    },
+    "c970bcad": {
+      "verdict": "supported",
+      "note": "",
+      "at": "2026-12-28T00:28:23+00:00"
+    },
+    "d725bad7": {
+      "verdict": "unsupported",
+      "note": "",
+      "at": "2026-12-28T00:29:41+00:00"
+    },
+    "db21337c": {
+      "verdict": "unsupported",
+      "note": "",
+      "at": "2026-12-28T00:32:10+00:00"
+    },
+    "dfe54c4e": {
+      "verdict": "unsupported",
+      "note": "",
+      "at": "2026-12-28T00:32:47+00:00"
+    },
+    "eaa0ccbd": {
+      "verdict": "supported",
+      "note": "",
+      "at": "2026-12-28T00:33:27+00:00"
+    },
+    "fb14a761": {
+      "verdict": "supported",
+      "note": "",
+      "at": "2026-12-28T00:34:17+00:00"
+    }
+  }
+}

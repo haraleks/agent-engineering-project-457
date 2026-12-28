@@ -142,6 +142,10 @@ def _report(
         return "нет примеров" if result[name] is None else f"{result[name]:.0%}"
 
     humans = [row["human"] for row in rows]
+    changed = [row for row in rows if row["change"]]
+    caught = {
+        who: sum(row[who] == "unsupported" for row in changed) for who in ("human", "predicted")
+    }
     bad, good = humans.count("unsupported"), humans.count("supported")
     table = [
         "| id | Расследование | Изменение | Человек | Судья | Совпало | Причина судьи |",
@@ -156,7 +160,9 @@ def _report(
         )
     notes = [f"- `{row['id']}`: {_cell(row['note'])}" for row in rows if row["note"]]
     if broken:
-        decision = "Судью не применять даже как подсказку. Нарушены пороги: " + "; ".join(broken)
+        decision = (
+            "Судью не применять даже как подсказку. Нарушены пороги: " + "; ".join(broken) + "."
+        )
     else:
         decision = (
             "Судья годен как подсказка: его `unsupported` это повод перечитать расследование. "
@@ -191,6 +197,16 @@ def _report(
             f"Выборка мала: истинная доля ложных подтверждений может быть {bound} "
             "(односторонняя граница, доверие 95 %). Изменённые расследования получены из живых, "
             "поэтому примеры не независимы. Все они из набора dev.",
+            "",
+            "## Намеренно изменённые расследования",
+            "",
+            "В них известна внесённая ошибка, поэтому их можно сверить и без ручной оценки.",
+            "",
+            f"- Судья отклонил {caught['predicted']} из {len(changed)}",
+            f"- Человек отклонил {caught['human']} из {len(changed)}",
+            "",
+            "Эта сверка не заменяет ручную оценку и на решение выше не влияет: "
+            "ошибки придуманы заранее и заметнее настоящих.",
             "",
             "## Оценки",
             "",
