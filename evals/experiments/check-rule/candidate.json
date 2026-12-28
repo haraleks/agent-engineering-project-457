@@ -1,0 +1,11 @@
+{
+  "id": "check-rule",
+  "baseCommit": "dbc7d020b6f39aa046ee72fb0930d477e3bb6557",
+  "model": "claude-opus-5-5",
+  "configHash": "0cf293b5efbad24396030e4bc6a7bc136da28bfb6a3925852c729b3ea0f7dcaf",
+  "factor": "Правило о поле check в инструкции расследования",
+  "observed": "В 7 из 10 сохранённых расследований базовой версии первый отчёт отклонён с INVALID_REPORT (3) или в check стоит заглушка вроде «x» (4).",
+  "hypothesis": "Инструкция не говорит, что check это предложение для человека. Если сказать это прямо, заглушек и отклонённых отчётов станет меньше.",
+  "signal": "weakCheck",
+  "agentHash": "fde8d5380da28d03598f781f8346f68ef866a0ca566e7a2295ad0235fcace48a"
+}

@@ -125,6 +125,7 @@ def report(state: dict[str, Any]) -> str:
         "## Версии",
         "",
         f"- Агент: `{state['version']}`, коммит `{state['commit'] or UNKNOWN}`",
+        *([f"- Версия эксперимента: `{state['candidate']}`"] if state.get("candidate") else []),
         f"- Модель: `{state['model']}`, режим `{state['mode']}`",
         f"- Конфигурация: `{state['configHash']}`",
         f"- Инструменты: `{state['toolsHash']}`",

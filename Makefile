@@ -1,6 +1,6 @@
 .PHONY: setup start test lint format ingest input investigate repair ci corpus-check corpus-record \
 	grader-check grader-record judge-label judge-run judge-report \
-	suite suite-mock
+	suite suite-mock experiment experiment-save experiment-report
 
 INPUT ?= var/run-input.json
 MODEL ?=
@@ -19,6 +19,8 @@ MODEL_CALLS ?=
 MINUTES ?=
 IMAGE ?= incident-agent:suite
 NAME ?=
+CANDIDATE ?=
+FROM ?=
 
 # Файл .env необязателен: в контейнере и CI переменные приходят из окружения.
 ENV_FILE := $(if $(wildcard .env),--env-file .env)
@@ -90,3 +92,13 @@ suite:
 suite-mock: CASES = candidate-one-product candidate-first-line
 suite-mock:
 	$(RUN) $(SUITE)
+
+# Версии агента описаны в evals/experiments. Модель платная, образ собирается из базового коммита.
+experiment:
+	$(RUN) $(ENV_FILE) $(SUITE) --candidate "$(CANDIDATE)"
+
+experiment-save:
+	$(RUN) python -m evals.experiment --save "$(FROM)"
+
+experiment-report:
+	$(RUN) python -m evals.experiment

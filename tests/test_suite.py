@@ -40,7 +40,7 @@ class FakeExecutor:
         self.inputs = []
 
     def check(self):
-        return
+        return {"version": "v", "toolsHash": "t"}
 
     @contextmanager
     def command(self, directory, value):

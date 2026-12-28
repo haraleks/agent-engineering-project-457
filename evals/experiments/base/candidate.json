@@ -1,0 +1,10 @@
+{
+  "id": "base",
+  "baseCommit": "dbc7d020b6f39aa046ee72fb0930d477e3bb6557",
+  "model": "claude-opus-5-5",
+  "configHash": "0cf293b5efbad24396030e4bc6a7bc136da28bfb6a3925852c729b3ea0f7dcaf",
+  "factor": null,
+  "hypothesis": null,
+  "signal": null,
+  "agentHash": "b227c054da02a07e5e9a2d0282bf99f8f73171013520cdbe4625b832ef0de1f2"
+}
