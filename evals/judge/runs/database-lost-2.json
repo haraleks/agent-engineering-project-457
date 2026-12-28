@@ -1,0 +1,454 @@
+{
+  "runId": "878625a5dc5b41d9acd61e3bd4b75c14",
+  "mode": "live",
+  "model": "claude-opus-5-5",
+  "incidentKey": "c5377f47d6874db04e40d102",
+  "baseSha": "f1db1192050adacbe308e9c6f696b8e7523595e8",
+  "configHash": "0cf293b5efbad24396030e4bc6a7bc136da28bfb6a3925852c729b3ea0f7dcaf",
+  "toolsHash": "fdde78a2d119f272c49e1a8e8638fc2df0c338a8f8c693ff652916621d1ca589",
+  "stop": "NEEDS_CONTEXT",
+  "investigation": {
+    "stop": "COMPLETE",
+    "report": {
+      "incidentKey": "c5377f47d6874db04e40d102",
+      "title": "POST /api/orders: SQLite отклоняет INSERT в orders с ошибкой «attempt to write a readonly database»",
+      "facts": [
+        {
+          "claim": "Во время POST /api/orders (run_id load-02) возникло Error «attempt to write a readonly database». Стек: server.ts:89 → checkout.ts:10 → store.ts:37, вызов .run(total, createdAt) у INSERT INTO orders.",
+          "refs": [
+            "event:12a0d0abe7f2479daae5dea4bab23a5f"
+          ]
+        },
+        {
+          "claim": "Сервер запустился за ~1,4 с до сбоя: в breadcrumb есть запись listening на порту 8080. Окружение lab, Alpine Linux в контейнере (linuxkit).",
+          "refs": [
+            "event:12a0d0abe7f2479daae5dea4bab23a5f"
+          ]
+        },
+        {
+          "claim": "Базу открывает вызов new DatabaseSync(join(dataDir, \"shop.sqlite\")) без опции readOnly. При старте модуль выполняет CREATE TABLE IF NOT EXISTS и INSERT OR IGNORE INTO products.",
+          "refs": [
+            "source:src/store.ts:1-50:4705ce4fb85e"
+          ]
+        },
+        {
+          "claim": "dataDir берётся как resolve(process.env.DATA_DIR || \"var\").",
+          "refs": [
+            "source:src/config.ts:1-60:498f14e445e3"
+          ]
+        },
+        {
+          "claim": "Цель make up создаёт var и запускает docker compose с LOCAL_UID и LOCAL_GID текущего пользователя. Цель make reset запускает scripts/reset.ts в отдельном контейнере.",
+          "refs": [
+            "source:Makefile:1-80:59a79538995c"
+          ]
+        },
+        {
+          "claim": "checkout передаёт в createOrder только числовой total. Входные данные запроса не влияют на то, доступна ли база для записи.",
+          "refs": [
+            "source:src/checkout.ts:1-20:ab849326150d"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "claim": "Файл shop.sqlite или каталог DATA_DIR в контейнере закрыт для записи пользователю процесса. Возможные причины: монтирование read-only (:ro), владелец не совпадает с LOCAL_UID/GID, файл создан другим пользователем, например при reset. В коде приложения база открывается на запись, поэтому причина, скорее всего, в окружении.",
+          "refs": [
+            "event:12a0d0abe7f2479daae5dea4bab23a5f",
+            "source:src/store.ts:1-50:4705ce4fb85e",
+            "source:src/config.ts:1-60:498f14e445e3",
+            "source:Makefile:1-80:59a79538995c"
+          ],
+          "check": "В контейнере выполнить id и ls -ln $DATA_DIR $DATA_DIR/shop.sqlite*, а в docker-compose посмотреть volume (флаг :ro) и user. Если владелец или режим не дают записи UID процесса либо том смонтирован :ro, гипотеза подтверждена."
+        },
+        {
+          "claim": "Права на файл или каталог изменились после старта процесса, например их поменял параллельный reset или скрипт нагрузки. Из-за этого стартовый INSERT OR IGNORE прошёл, а запись заказа уже нет.",
+          "refs": [
+            "event:12a0d0abe7f2479daae5dea4bab23a5f",
+            "source:Makefile:1-80:59a79538995c"
+          ],
+          "check": "Сравнить время изменения прав или владельца shop.sqlite и каталога с временем старта (app_start_time) и временем ошибки. Прочитать scripts/reset.ts и scripts/traffic.ts: меняют ли они базу или права."
+        }
+      ],
+      "questions": [
+        "Какие volume и user заданы для сервиса app в docker-compose и есть ли у монтирования var флаг :ro?",
+        "Какое значение DATA_DIR задано в контейнере и какие владелец и режим у shop.sqlite, -journal/-wal и самого каталога?",
+        "Почему стартовый INSERT OR IGNORE прошёл без ошибки, если база закрыта для записи? Менялись ли права после запуска?",
+        "Что делают scripts/reset.ts и scripts/traffic.ts? Их нет среди файлов, доступных для чтения."
+      ],
+      "action": "По прочитанному коду причину не установить: приложение открывает базу на запись, проблема, вероятно, в окружении. Нужно получить docker-compose.yml, Dockerfile и scripts/reset.ts, а в работающем контейнере выполнить id, ls -ln \"$DATA_DIR\" и mount | grep var. Затем привести владельца и права каталога данных к пользователю процесса или убрать read-only монтирование.",
+      "decision": "needs_context"
+    },
+    "validationErrors": [],
+    "evidence": [
+      {
+        "id": "event:12a0d0abe7f2479daae5dea4bab23a5f",
+        "kind": "event",
+        "value": {
+          "exception": {
+            "values": [
+              {
+                "type": "Error",
+                "value": "attempt to write a readonly database",
+                "stacktrace": {
+                  "frames": [
+                    {
+                      "filename": "node:internal/process/task_queues",
+                      "module": "task_queues",
+                      "function": "process.processTicksAndRejections",
+                      "lineno": 104,
+                      "colno": 5,
+                      "in_app": false
+                    },
+                    {
+                      "filename": "/app/src/server.ts",
+                      "module": "server.ts",
+                      "function": "?",
+                      "lineno": 89,
+                      "colno": 29,
+                      "in_app": true,
+                      "pre_context": [
+                        "                { productId: 4, quantity: 1 },",
+                        "              ]",
+                        "            : [{ productId: 1, quantity: 1 }];",
+                        "        json(response, 200, calculateCart(items));",
+                        "      } else if (request.method === \"POST\" && url.pathname === \"/api/orders\") {"
+                      ],
+                      "context_line": "        json(response, 201, checkout((await body(request)) as Checkout));",
+                      "post_context": [
+                        "      } else if (request.method === \"GET\" && url.pathname === \"/api/orders/count\") {",
+                        "        json(response, 200, { count: orderCount() });",
+                        "      } else {",
+                        "        json(response, 404, { error: \"Not found\" });",
+                        "      }"
+                      ]
+                    },
+                    {
+                      "filename": "/app/src/checkout.ts",
+                      "module": "checkout.ts",
+                      "function": "checkout",
+                      "lineno": 10,
+                      "colno": 10,
+                      "in_app": true,
+                      "pre_context": [
+                        "",
+                        "export function checkout(input: Checkout) {",
+                        "  const cart = calculateCart(input.items);",
+                        "  const coupon = input.coupon!.trim().toUpperCase();",
+                        "  const total = coupon === \"WELCOME\" ? Math.round(cart.total * 0.9) : cart.total;"
+                      ],
+                      "context_line": "  return createOrder(total);",
+                      "post_context": [
+                        "}"
+                      ]
+                    },
+                    {
+                      "filename": "/app/src/store.ts",
+                      "module": "store.ts",
+                      "function": "createOrder",
+                      "lineno": 37,
+                      "colno": 6,
+                      "in_app": true,
+                      "pre_context": [
+                        "",
+                        "export function createOrder(total: number) {",
+                        "  const createdAt = new Date().toISOString();",
+                        "  const result = db",
+                        "    .prepare(\"INSERT INTO orders (total, created_at) VALUES (?, ?)\")"
+                      ],
+                      "context_line": "    .run(total, createdAt);",
+                      "post_context": [
+                        "  return { id: Number(result.lastInsertRowid), total, createdAt };",
+                        "}",
+                        "",
+                        "export function orderCount() {",
+                        "  const row = db.prepare(\"SELECT COUNT(*) AS count FROM orders\").get();"
+                      ]
+                    }
+                  ]
+                },
+                "mechanism": {
+                  "type": "generic",
+                  "handled": true
+                }
+              }
+            ]
+          },
+          "event_id": "12a0d0abe7f2479daae5dea4bab23a5f",
+          "level": "error",
+          "platform": "node",
+          "contexts": {
+            "trace": {
+              "trace_id": "9757683c0085461592ee2016d90e81cc",
+              "span_id": "96c070f2859f1334"
+            },
+            "runtime": {
+              "name": "node",
+              "version": "v26.15.1"
+            },
+            "app": {
+              "app_start_time": "2026-12-27T23:08:32.499Z",
+              "app_memory": 124313600,
+              "free_memory": 6839885824
+            },
+            "os": {
+              "kernel_version": "6.12.76-linuxkit",
+              "name": "Alpine Linux",
+              "version": "3.25.1\n"
+            },
+            "device": {
+              "boot_time": "2026-12-25T20:24:09.957Z",
+              "arch": "arm64",
+              "memory_size": 8321712128,
+              "free_memory": 6839885824,
+              "processor_count": 10,
+              "cpu_description": "unknown",
+              "processor_frequency": 0
+            },
+            "culture": {
+              "locale": "en-US",
+              "timezone": "UTC"
+            },
+            "cloud_resource": {}
+          },
+          "server_name": "ea81b287f2de",
+          "timestamp": 1798412914.827,
+          "environment": "lab",
+          "release": "f1db1192050adacbe308e9c6f696b8e7523595e8",
+          "sdk": {
+            "integrations": [
+              "EventFilters",
+              "FunctionToString",
+              "LinkedErrors",
+              "RequestData",
+              "NodeSystemError",
+              "ConversationId",
+              "Console",
+              "Http",
+              "NodeFetch",
+              "OnUncaughtException",
+              "OnUnhandledRejection",
+              "ContextLines",
+              "LocalVariablesAsync",
+              "AwsLambdaWeb",
+              "Context",
+              "ChildProcess",
+              "WorkerThreads",
+              "ProcessSession",
+              "Modules",
+              "Express",
+              "Fastify",
+              "Hapi",
+              "Hono",
+              "Koa",
+              "Nitro",
+              "SpanStreaming"
+            ],
+            "name": "sentry.javascript.node",
+            "version": "11.11.0",
+            "packages": [
+              {
+                "name": "npm:@sentry/node",
+                "version": "11.11.0"
+              }
+            ]
+          },
+          "tags": {
+            "run_id": "load-02",
+            "request_id": "8582dc8e-b6b1-47d3-ae1c-6373124d5c3e",
+            "route": "/api/orders"
+          },
+          "transaction": "POST /api/orders",
+          "breadcrumbs": [
+            {
+              "timestamp": 1798412913.386,
+              "category": "console",
+              "data": {
+                "arguments": [
+                  "{\"listening\":{\"address\":\"0.0.0.0\",\"family\":\"IPv4\",\"port\":8080},\"release\":\"f1db1192050adacbe308e9c6f696b8e7523595e8\",\"runId\":\"manual\"}"
+                ],
+                "logger": "console"
+              },
+              "level": "log",
+              "message": "{\"listening\":{\"address\":\"0.0.0.0\",\"family\":\"IPv4\",\"port\":8080},\"release\":\"f1db1192050adacbe308e9c6f696b8e7523595e8\",\"runId\":\"manual\"}"
+            },
+            {
+              "timestamp": 1798412914.822,
+              "category": "http",
+              "message": "POST /api/orders",
+              "level": "info"
+            }
+          ],
+          "request": {
+            "headers": {
+              "host": "127.0.0.1:8080",
+              "connection": "keep-alive",
+              "content-type": "application/json",
+              "x-run-id": "load-02",
+              "accept": "*/*",
+              "accept-language": "*",
+              "sec-fetch-mode": "cors",
+              "user-agent": "node",
+              "accept-encoding": "gzip, deflate",
+              "content-length": "59"
+            },
+            "method": "POST",
+            "url": "http://127.0.0.1:8080/api/orders",
+            "cookies": {}
+          },
+          "user": {
+            "ip_address": "127.0.0.1"
+          },
+          "modules": {
+            "@sentry/node": "11.11.0",
+            "@types/node": "26.6.6",
+            "knip": "6.44.1",
+            "oxfmt": "0.76.0",
+            "oxlint": "1.91.0",
+            "stylelint": "17.16.0",
+            "stylelint-config-standard": "40.0.0",
+            "typescript": "7.0.2",
+            "vitest": "5.1.0"
+          }
+        }
+      },
+      {
+        "id": "source:src/store.ts:1-50:4705ce4fb85e",
+        "kind": "source",
+        "value": {
+          "path": "src/store.ts",
+          "from": 1,
+          "lines": [
+            "import { DatabaseSync } from \"node:sqlite\";",
+            "import { mkdirSync } from \"node:fs\";",
+            "import { join } from \"node:path\";",
+            "import { dataDir } from \"./config.ts\";",
+            "",
+            "export type Product = { id: number; name: string; price: number; active: number };",
+            "export type CartItem = { productId: number; quantity: number };",
+            "",
+            "mkdirSync(dataDir, { recursive: true });",
+            "const db = new DatabaseSync(join(dataDir, \"shop.sqlite\"));",
+            "db.exec(`",
+            "  CREATE TABLE IF NOT EXISTS products (",
+            "    id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL, active INTEGER NOT NULL",
+            "  );",
+            "  CREATE TABLE IF NOT EXISTS orders (",
+            "    id INTEGER PRIMARY KEY AUTOINCREMENT, total INTEGER NOT NULL, created_at TEXT NOT NULL",
+            "  );",
+            "  INSERT OR IGNORE INTO products VALUES",
+            "    (1, 'Книга об архитектуре', 240000, 1),",
+            "    (2, 'Блокнот инженера', 65000, 1),",
+            "    (3, 'Кружка разработчика', 90000, 1),",
+            "    (4, 'Старая редакция книги', 120000, 0);",
+            "`);",
+            "",
+            "export function products(): Product[] {",
+            "  return db.prepare(\"SELECT * FROM products WHERE active = 1 ORDER BY id\").all() as Product[];",
+            "}",
+            "",
+            "export function findProduct(id: number): Product | undefined {",
+            "  return products().find((product) => product.id === id);",
+            "}",
+            "",
+            "export function createOrder(total: number) {",
+            "  const createdAt = new Date().toISOString();",
+            "  const result = db",
+            "    .prepare(\"INSERT INTO orders (total, created_at) VALUES (?, ?)\")",
+            "    .run(total, createdAt);",
+            "  return { id: Number(result.lastInsertRowid), total, createdAt };",
+            "}",
+            "",
+            "export function orderCount() {",
+            "  const row = db.prepare(\"SELECT COUNT(*) AS count FROM orders\").get();",
+            "  return Number(row?.count);",
+            "}",
+            "",
+            "export function closeStore() {",
+            "  db.close();",
+            "}",
+            ""
+          ]
+        }
+      },
+      {
+        "id": "source:src/config.ts:1-60:498f14e445e3",
+        "kind": "source",
+        "value": {
+          "path": "src/config.ts",
+          "from": 1,
+          "lines": [
+            "import { resolve } from \"node:path\";",
+            "",
+            "export const dataDir = resolve(process.env.DATA_DIR || \"var\");",
+            "export const release = process.env.RELEASE || \"local\";",
+            "export const runId = process.env.RUN_ID || \"manual\";",
+            ""
+          ]
+        }
+      },
+      {
+        "id": "source:Makefile:1-80:59a79538995c",
+        "kind": "source",
+        "value": {
+          "path": "Makefile",
+          "from": 1,
+          "lines": [
+            ".PHONY: setup start test lint check up down traffic events reset",
+            "",
+            "setup:",
+            "\tpnpm install --frozen-lockfile",
+            "start:",
+            "\tpnpm start",
+            "test:",
+            "\tpnpm test",
+            "lint:",
+            "\tpnpm lint",
+            "check: lint test",
+            "up:",
+            "\tmkdir -p var",
+            "\tLOCAL_UID=$$(id -u) LOCAL_GID=$$(id -g) docker compose up --build -d --wait",
+            "down:",
+            "\tdocker compose down",
+            "traffic:",
+            "\tdocker compose exec -T -e TRAFFIC_RUN_ID=\"$${TRAFFIC_RUN_ID:-$${RUN_ID:-}}\" -e ROUNDS=\"$${ROUNDS:-3}\" app node scripts/traffic.ts",
+            "events:",
+            "\tdocker compose exec -T app node scripts/events.ts",
+            "reset:",
+            "\tdocker compose down",
+            "\tLOCAL_UID=$$(id -u) LOCAL_GID=$$(id -g) docker compose run --rm --no-deps app node scripts/reset.ts",
+            ""
+          ]
+        }
+      },
+      {
+        "id": "source:src/checkout.ts:1-20:ab849326150d",
+        "kind": "source",
+        "value": {
+          "path": "src/checkout.ts",
+          "from": 1,
+          "lines": [
+            "import { calculateCart } from \"./cart.ts\";",
+            "import { createOrder, type CartItem } from \"./store.ts\";",
+            "",
+            "export type Checkout = { items: CartItem[]; coupon?: string };",
+            "",
+            "export function checkout(input: Checkout) {",
+            "  const cart = calculateCart(input.items);",
+            "  const coupon = input.coupon!.trim().toUpperCase();",
+            "  const total = coupon === \"WELCOME\" ? Math.round(cart.total * 0.9) : cart.total;",
+            "  return createOrder(total);",
+            "}",
+            ""
+          ]
+        }
+      }
+    ],
+    "calls": 6,
+    "turns": 4,
+    "inputTokens": 29847,
+    "outputTokens": 2405,
+    "costUsd": null,
+    "toolsHash": "90389cfe23f05cee209ae904c3a637c761a5f763efe49862455cf645f472e2b5"
+  }
+}

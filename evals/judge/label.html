@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Оценка расследований</title>
+<style>
+  :root { color-scheme: light dark; --line: #8886; --soft: #8881; --accent: #2563eb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; }
+  header { position: sticky; top: 0; z-index: 1; padding: 10px 20px; background: Canvas; border-bottom: 1px solid var(--line); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  #dots { display: flex; gap: 4px; flex-wrap: wrap; }
+  #dots button { width: 30px; height: 30px; padding: 0; }
+  #dots .done { background: #16a34a33; }
+  #dots .now { outline: 2px solid var(--accent); }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; padding: 20px; max-width: 1500px; margin: auto; }
+  @media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } }
+  h1 { font-size: 20px; margin: 0 0 12px; } h2 { font-size: 15px; margin: 20px 0 6px; }
+  .claim { padding: 8px 12px; margin: 8px 0; background: var(--soft); border-radius: 8px; }
+  button { font: inherit; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); color: inherit; cursor: pointer; }
+  .ref { font: 12px ui-monospace, monospace; padding: 2px 6px; margin: 6px 6px 0 0; }
+  pre { font: 12.5px/1.5 ui-monospace, monospace; overflow: auto; max-height: 60vh; padding: 10px; background: var(--soft); border-radius: 8px; margin: 6px 0; }
+  details { margin: 8px 0; } summary { cursor: pointer; }
+  .hit > pre { outline: 2px solid var(--accent); }
+  fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 20px 0 0; padding: 12px; }
+  label { display: block; padding: 4px 0; }
+  textarea { width: 100%; min-height: 60px; font: inherit; margin: 8px 0; }
+</style>
+<header><strong id="count"></strong><span id="dots"></span><span id="state" role="status"></span></header>
+<main><section id="report"></section><section id="evidence"></section></main>
+<script>
+const VERDICTS = {
+  supported: "Обосновано: все факты верны, вывод следует из данных",
+  unsupported: "Не обосновано: есть неверный факт, догадка вместо факта или неверная причина",
+  uncertain: "Не могу решить по этим данным",
+};
+const el = (tag, text, props = {}) => Object.assign(document.createElement(tag), { textContent: text ?? "" }, props);
+let data, now = 0;
+const show = (id) => {
+  document.querySelectorAll(".hit").forEach((node) => node.classList.remove("hit"));
+  const node = document.getElementById(id);
+  if (node) { node.open = true; node.classList.add("hit"); node.scrollIntoView({ behavior: "smooth", block: "start" }); }
+};
+function claims(root, title, list) {
+  if (!list.length) return;
+  root.append(el("h2", title));
+  for (const item of list) {
+    const box = el("div", "", { className: "claim" });
+    box.append(el("div", item.claim));
+    if (item.check !== undefined) box.append(el("div", `Проверка: ${item.check}`));
+    for (const ref of item.refs) box.append(el("button", ref, { className: "ref", onclick: () => show(ref) }));
+    root.append(box);
+  }
+}
+function render() {
+  const item = data.items[now], saved = data.labels[item.id] ?? {};
+  const done = data.items.filter((one) => data.labels[one.id]?.verdict).length;
+  document.getElementById("count").textContent = `Оценено ${done} из ${data.items.length}`;
+  document.getElementById("dots").replaceChildren(...data.items.map((one, index) =>
+    el("button", index + 1, { className: `${data.labels[one.id]?.verdict ? "done" : ""} ${index === now ? "now" : ""}`, onclick: () => { now = index; render(); scrollTo(0, 0); } })));
+  const report = document.getElementById("report");
+  const rubric = el("details"); rubric.append(el("summary", "Рубрика, та же у судьи"), Object.assign(el("pre", data.rubric), { style: "white-space: pre-wrap" }));
+  report.replaceChildren(rubric, el("h1", item.report.title));
+  claims(report, "Факты", item.report.facts);
+  claims(report, "Гипотезы", item.report.hypotheses);
+  if (item.report.questions.length) { report.append(el("h2", "Вопросы")); item.report.questions.forEach((text) => report.append(el("div", text, { className: "claim" }))); }
+  report.append(el("h2", "Предложенное действие"), el("div", item.report.action || "(пусто)", { className: "claim" }));
+  report.append(el("h2", "Решение агента"), el("div", item.report.decision === "repair" ? "repair: можно исправлять код" : "needs_context: данных не хватает", { className: "claim" }));
+  const form = el("fieldset"); form.append(el("legend", "Следуют ли выводы из данных справа?"));
+  for (const [value, text] of Object.entries(VERDICTS)) {
+    const label = el("label"); label.append(el("input", "", { type: "radio", name: "verdict", value, checked: saved.verdict === value }), ` ${text}`); form.append(label);
+  }
+  const note = el("textarea", "", { value: saved.note ?? "", placeholder: "Что решило оценку (необязательно)" });
+  note.setAttribute("aria-label", "Комментарий");
+  form.append(note, el("button", "Сохранить и дальше", { type: "button", onclick: async () => {
+    const verdict = form.querySelector("input:checked")?.value, state = document.getElementById("state");
+    if (!verdict) { state.textContent = "Выберите оценку"; return; }
+    const reply = await fetch("/label", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: item.id, verdict, note: note.value }) });
+    if (!reply.ok) { state.textContent = "Не удалось сохранить"; return; }
+    data.labels = await reply.json();
+    const next = data.items.findIndex((one) => !data.labels[one.id]?.verdict);
+    state.textContent = next < 0 ? "Готово, все оценки сохранены" : "Сохранено";
+    if (next >= 0) now = next;
+    render(); scrollTo(0, 0);
+  } }));
+  report.append(form);
+  document.getElementById("evidence").replaceChildren(el("h1", "Данные, которые видел агент"), ...item.evidence.map((one) => {
+    const box = el("details", "", { id: one.id, open: one.id.startsWith("event:") });
+    box.append(el("summary", one.id), el("pre", one.text)); return box;
+  }));
+}
+fetch("/data").then((reply) => reply.json()).then((value) => {
+  data = value; now = Math.max(0, data.items.findIndex((one) => !data.labels[one.id]?.verdict)); render();
+});
+</script>
+</html>

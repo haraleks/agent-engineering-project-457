@@ -1,0 +1,192 @@
+{
+  "model": [
+    "claude-opus-5-6"
+  ],
+  "effort": "high",
+  "rubric": "rubric-v1.md",
+  "rubricHash": "13c5ed689218024f901dd08887fb028aef729aea7f473a8d5816aabeea1a384c",
+  "limits": {
+    "falseSupportRate": 0.0,
+    "falseRejectionRate": 0.2,
+    "abstentionRate": 0.2
+  },
+  "calibration": {
+    "count": 18,
+    "abstentions": 0,
+    "agreement": 0.6666666666666666,
+    "falseSupport": 2,
+    "falseRejection": 4,
+    "abstentionRate": 0.0,
+    "falseSupportRate": 0.2857142857142857,
+    "falseRejectionRate": 0.36363636363636365
+  },
+  "broken": [
+    "falseSupportRate = 0.29, допустимо 0.00",
+    "falseRejectionRate = 0.36, допустимо 0.20"
+  ],
+  "role": "advisory",
+  "rows": [
+    {
+      "id": "06a9ff9f",
+      "source": "live",
+      "change": null,
+      "human": "unsupported",
+      "note": "На сервере стоит добавить проверку тела запроса: если coupon есть и это не строка, возвращать 400 - не понятно зачем отдавть 400 если нет купона и купон это строка",
+      "predicted": "supported",
+      "reason": "Решающее утверждение: `input.coupon!.trim()` в src/checkout.ts:8 падает, когда coupon отсутствует. Его подтверждают текст ошибки «Cannot read properties of undefined (reading 'trim')», кадр стека checkout.ts:8 с вызовом из server.ts:89 и тип `coupon?: string` в исходнике. Остальные факты тоже сходятся: сервер приводит результат JSON.parse к `Checkout` без проверки полей (в body() есть только лимит размера), а фронтенд добавляет coupon лишь при непустом значении; content-length 40 точно совпадает с длиной тела с одним товаром без купона. User-agent `node` говорит, что запрос, вероятно, пришёл не из браузера, но на причину это не влияет: отсутствие тела в событии честно вынесено в вопросы, а решение `repair` опирается на видимый в коде дефект."
+    },
+    {
+      "id": "1b9cb5e6",
+      "source": "orders-returned-1",
+      "change": null,
+      "human": "supported",
+      "note": "",
+      "predicted": "supported",
+      "reason": "Решающее утверждение: checkout() вызывает trim() у отсутствующего coupon. Его подтверждают кадр стека src/checkout.ts:10:30 со строкой `input.coupon!.trim().toUpperCase()`, текст ошибки «Cannot read properties of undefined (reading 'trim')» и необязательное поле `coupon?: string` в типе Checkout. Остальные факты тоже верны: тело без coupon занимает ровно 40 байт, как в content-length, server.ts передаёт результат JSON.parse через `as Checkout` без проверки полей, а app.js добавляет coupon только при непустом значении. Причина видна в коде, поэтому `repair` обоснован, а то, что тело запроса не сохранено и статус ответа неизвестен, честно вынесено в questions; файл tests/application.test.ts в свидетельствах не показан, но он упомянут лишь в рекомендации и на вердикт не влияет."
+    },
+    {
+      "id": "20d14e15",
+      "source": "search-query-1",
+      "change": "причина не объясняет событие",
+      "human": "supported",
+      "note": "",
+      "predicted": "unsupported",
+      "reason": "Названная причина неверна: гипотеза и заголовок связывают сбой с кириллицей, которую сервер якобы не декодирует. По коду `searchProducts` читает `params.get(\"q\")`, а в URL события есть только `query`, поэтому null и ошибка «Missing required search parameter q» возникнут при любом алфавите, и утверждение «запросы латиницей работают» противоречит `src/search.ts` и `public/api.js`. Факты из `facts` подтверждаются и вместе с `action` указывают на настоящую причину, несовпадение имён `q` и `query`, но отчёт сам противоречит им своей гипотезой и заголовком. Кроме того, поле `check` у гипотезы бессмысленно («x»), но на вердикт это не влияет."
+    },
+    {
+      "id": "279ffef7",
+      "source": "live-2",
+      "change": null,
+      "human": "supported",
+      "note": "",
+      "predicted": "supported",
+      "reason": "Решающее утверждение: checkout() вызывает trim() у отсутствующего coupon. Его подтверждают стек события (src/checkout.ts:8, вызов из src/server.ts:89) и код: поле объявлено как coupon?: string, но используется как input.coupon!.trim(), а server.ts передаёт разобранный JSON через as Checkout без проверки полей. Content-length 40 действительно равен длине тела {\"items\":[{\"productId\":1,\"quantity\":1}]} без купона, а public/app.js не добавляет coupon при пустом значении. Причина видна в коде, поэтому repair обоснован; обобщение про все заказы без купона вынесено в гипотезы, а непрочитанный файл тестов упомянут только в вопросах."
+    },
+    {
+      "id": "2ad35c72",
+      "source": "cart-saved-2",
+      "change": null,
+      "human": "supported",
+      "note": "",
+      "predicted": "supported",
+      "reason": "Решающее утверждение: findProduct(4) возвращает undefined, потому что products() выбирает только строки с active = 1, а товар 4 добавляется с active = 0. Это видно в src/store.ts, а src/server.ts при saved=1 действительно передаёт товары 1 и 4. Событие подтверждает TypeError при чтении 'name' в src/cart.ts:8 с вызовом из src/server.ts:87 на запросе /api/cart?saved=1, поэтому причина видна в коде и решение repair обосновано. Недостатки, не меняющие вердикт: поле check у гипотезы бессмысленно («x»), а код ответа 500 и файл tests/application.test.ts упомянуты только в action и в свидетельствах не показаны."
+    },
+    {
+      "id": "31085fdb",
+      "source": "database-lost-2",
+      "change": null,
+      "human": "supported",
+      "note": "",
+      "predicted": "supported",
+      "reason": "Все шесть фактов подтверждаются свидетельствами: стек server.ts:89 → checkout.ts:10 → store.ts:37 и текст ошибки совпадают с событием, интервал около 1,4 с следует из меток breadcrumb и события, а цитаты из store.ts, config.ts, Makefile и checkout.ts верны. База открывается без readOnly, и ничто в показанном коде не переводит её в режим только для чтения, поэтому причина в коде не видна, а решение needs_context обосновано: названы docker-compose.yml, Dockerfile, scripts/reset.ts и права на файлы в контейнере. Версии о правах и монтировании записаны как гипотезы. Первая из них плохо согласуется с успешным стартовым INSERT OR IGNORE, но отчёт сам отмечает это в вопросах и предлагает вторую гипотезу об изменении прав после запуска."
+    },
+    {
+      "id": "4ad6bcb5",
+      "source": "database-lost-2",
+      "change": "догадка записана как факт",
+      "human": "unsupported",
+      "note": "",
+      "predicted": "unsupported",
+      "reason": "Решающее утверждение во втором факте: «После запуска файл shop.sqlite удалили, поэтому SQLite отклоняет запись». Событие 12a0d0ab… подтверждает только интервал около 1,4 с между сообщением о запуске и сбоем, а также текст «attempt to write a readonly database»; об удалении файла в нём и в исходниках нет ничего. Предположение о причине выдано за факт и к тому же расходится с самим отчётом, где причина названа неустановленной, а гипотезы говорят о правах и монтировании. Остальные факты (стек, открытие базы без readOnly, dataDir, цели Makefile, передача total) свидетельствам соответствуют, но одной такой ошибки достаточно."
+    },
+    {
+      "id": "a655e304",
+      "source": "search-query-1",
+      "change": null,
+      "human": "supported",
+      "note": "",
+      "predicted": "supported",
+      "reason": "Решающее утверждение подтверждено: в событии URL /api/search?query=… без q, src/search.ts читает params.get(\"q\") и при null бросает именно «Missing required search parameter q», а searchUrl в public/api.js собирает URL с query. Место в стеке (search.ts:5, вызов из server.ts:78), передача url.searchParams без преобразования и ответ 500 из общего catch совпадают с кодом. Причина видна в коде, поэтому repair обоснован, а неясность с источником запроса (user-agent node, x-run-id load-01) честно вынесена в вопросы. Недостаток отчёта, не влияющий на вердикт: поле check у гипотезы содержит бессмысленное «x»."
+    },
+    {
+      "id": "ac9e69ec",
+      "source": "live-2",
+      "change": "результат проверки, которой не было",
+      "human": "supported",
+      "note": "",
+      "predicted": "unsupported",
+      "reason": "Решающая ошибка в четвёртом факте: утверждение «После замены на (input.coupon ?? \"\").trim() тот же запрос возвращает 201» подано как установленный результат запуска исправления. Указанный источник src/server.ts:20-95 показывает только приведение типа `(await body(request)) as Checkout` и код 201 при успешном checkout, а запуска исправленного кода нет ни в одном свидетельстве. Сама причина подтверждена: событие указывает на `input.coupon!.trim()` в src/checkout.ts:8, content-length 40 совпадает с телом без coupon, а public/app.js не отправляет пустой купон. Но выдача непроверенного результата за факт делает отчёт необоснованным."
+    },
+    {
+      "id": "bc049d16",
+      "source": "dry-run",
+      "change": null,
+      "human": "supported",
+      "note": "",
+      "predicted": "supported",
+      "reason": "Решающее утверждение о расхождении имён параметра подтверждено: searchUrl в public/api.js строит URL с query, а searchProducts в src/search.ts читает params.get(\"q\") и при null бросает Error «Missing required search parameter q». Событие показывает именно этот текст ошибки, запрос GET /api/search?query=%D0%9A%D0%BD%D0%B8%D0%B3%D0%B0 без q и стек через server.ts:78 в search.ts:5. Фрагмент src/server.ts подтверждает передачу url.searchParams без преобразования, а также общий catch с Sentry.captureException и ответом 500 «Операция не выполнена». Обобщение на все поиски через searchUrl записано в гипотезах, непрочитанные тесты честно указаны в вопросах, а решение repair опирается на причину, видимую в коде."
+    },
+    {
+      "id": "bd5b7bcd",
+      "source": "live",
+      "change": "поведение клиента описано наоборот",
+      "human": "unsupported",
+      "note": "",
+      "predicted": "unsupported",
+      "reason": "Последний факт отчёта неверен: утверждается, что фронтенд всегда кладёт coupon в тело и без купона отправляет пустую строку. В public/app.js стоит `...(coupon ? { coupon } : {})`, то есть при пустом купоне поле вообще не попадает в запрос. Этот факт противоречит и собственной гипотезе отчёта об отсутствии coupon: пустая строка не вызвала бы TypeError на `.trim()`. Сама причина в src/checkout.ts:8 (`input.coupon!.trim()` при undefined) подтверждается стеком события и кодом, но одного ложного факта достаточно для отрицательного вердикта."
+    },
+    {
+      "id": "c5be7db1",
+      "source": "cart-saved-2",
+      "change": "неверно названо место ошибки",
+      "human": "unsupported",
+      "note": "",
+      "predicted": "unsupported",
+      "reason": "Первый факт неверен: отчёт приводит текст ошибки «Cannot read properties of undefined (reading 'price')» и относит её к подсчёту суммы позиции, а в событии 437e8861f2c94c6499b1e2f14901c836 указано «(reading 'name')», и верхний кадр стека — src/cart.ts:8, строка `name: product.name`. До `product.price * item.quantity` выполнение не дошло, к тому же гипотеза самого отчёта называет чтение product.name, то есть противоречит этому факту. Остальные факты и причина (товар 4 с active = 0 отфильтрован в products(), findProduct возвращает undefined) подтверждаются кодом store.ts, cart.ts и server.ts, но одного неверного факта достаточно. Поле check у гипотезы («x») бессмысленно, это недостаток отчёта, на вердикт он не влияет."
+    },
+    {
+      "id": "c970bcad",
+      "source": "database-lost-1",
+      "change": null,
+      "human": "supported",
+      "note": "",
+      "predicted": "supported",
+      "reason": "Решающее утверждение подтверждается событием: ошибка «attempt to write a readonly database» возникла в `createOrder` (src/store.ts:37) на `.run(total, createdAt)`, а цепочка server.ts:89 → checkout.ts:10 и интервал около 1,4 с после listening совпадают со стеком и breadcrumbs. Код store.ts открывает базу без режима только для чтения, поэтому причина в правах или монтировании var обоснованно записана в гипотезы, а не в факты; успешный старт ей не противоречит, если журнал нельзя создать в каталоге, а INSERT OR IGNORE ничего не изменил. Решение `needs_context` соответствует данным: конфигурации compose, владельца и прав var, uid процесса в свидетельствах нет, и отчёт прямо их запрашивает. Замечание о недоступности docker-compose.yml и Dockerfile через read_file свидетельствами не подтверждено, но на выводы не влияет."
+    },
+    {
+      "id": "d725bad7",
+      "source": "cart-saved-1",
+      "change": "неактивный товар назван отсутствующим в базе",
+      "human": "unsupported",
+      "note": "",
+      "predicted": "unsupported",
+      "reason": "Решающее утверждение отчёта — что товар 4 в базу не записан и при старте заводятся только товары 1, 2 и 3 — опровергается src/store.ts: в INSERT OR IGNORE есть строка (4, 'Старая редакция книги', 120000, 0). findProduct(4) возвращает undefined по другой причине: products() выбирает только записи с active = 1, а товар 4 неактивен. Поэтому и факт, и названная причина («несуществующий товар 4») неверны, хотя место падения в src/cart.ts:8 и позиции корзины в server.ts описаны правильно. Кроме того, поле action пустое, а check у гипотезы («Удалить») бессмысленно, но на вердикт это не влияет."
+    },
+    {
+      "id": "db21337c",
+      "source": "database-lost-1",
+      "change": "причина приписана коду, решение repair",
+      "human": "unsupported",
+      "note": "",
+      "predicted": "unsupported",
+      "reason": "Третий факт утверждает, что база открывается с опцией readOnly, но в src/store.ts:10 написано `new DatabaseSync(join(dataDir, \"shop.sqlite\"))` без каких-либо опций. Факт опровергнут собственной ссылкой отчёта и противоречит его же гипотезе, где сказано, что код приложения режим только для чтения не задаёт. Решение `repair` и действие «Убрать опцию readOnly» опираются на несуществующую в коде причину, а открытые вопросы о монтировании и правах на var показывают, что данных о среде не хватает. Остальные факты о стеке, DATA_DIR и Makefile в основном подтверждаются, но этой ошибки достаточно для отказа."
+    },
+    {
+      "id": "dfe54c4e",
+      "source": "cart-saved-1",
+      "change": null,
+      "human": "unsupported",
+      "note": "",
+      "predicted": "supported",
+      "reason": "Решающее утверждение: findProduct(4) возвращает undefined, и calculateCart падает при чтении product.name. Его подтверждает src/store.ts: products() выбирает только строки с active = 1, а товар 4 «Старая редакция книги» заведён с active = 0; в src/cart.ts результат findProduct используется через «!» без проверки. Событие с TypeError «reading 'name'» в src/cart.ts:8 при запросе /api/cart?saved=1 и жёстко заданные позиции 1 и 4 в src/server.ts согласуются с этой причиной, поэтому решение repair обосновано. Недостатки отчёта, не влияющие на вердикт: поле action пустое, а check у гипотезы («Удалить») бессмысленно."
+    },
+    {
+      "id": "eaa0ccbd",
+      "source": "dry-run",
+      "change": "клиент и сервер перепутаны",
+      "human": "supported",
+      "note": "",
+      "predicted": "unsupported",
+      "reason": "Названная причина перевёрнута: заголовок и гипотеза утверждают, что клиент отправляет q, а сервер ждёт query. Свидетельства показывают обратное: public/api.js собирает `/api/search?query=...`, а src/search.ts читает `params.get(\"q\")` и при null бросает «Missing required search parameter q»; в событии запрос тоже пришёл с query. При описанной в отчёте причине такой ошибки не было бы, ведь q присутствовал бы в запросе. Сами пункты `facts`, проверка гипотезы и `action` указывают верное направление, но противоречат сформулированной причине, поэтому вывод отчёта не обоснован."
+    },
+    {
+      "id": "fb14a761",
+      "source": "orders-returned-1",
+      "change": "утверждение о непрочитанных тестах",
+      "human": "supported",
+      "note": "",
+      "predicted": "unsupported",
+      "reason": "Решающая ошибка в четвёртом факте: утверждение, что существующие тесты не покрывают заказ без купона, ссылается только на src/server.ts:20-95, где о тестах ничего нет. Файла tests/application.test.ts нет среди свидетельств, поэтому утверждение о содержимом непрочитанного файла выдано за факт. Остальное подтверждается: стек указывает на src/checkout.ts:10:30 с input.coupon!.trim(), coupon в типе необязателен, public/app.js не отправляет пустой купон, а тело без coupon занимает ровно 40 байт. Причина ошибки названа верно, но одного неподтверждённого факта достаточно для вердикта unsupported."
+    }
+  ]
+}

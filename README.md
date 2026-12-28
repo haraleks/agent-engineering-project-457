@@ -46,6 +46,12 @@ make repair INPUT=var/input-search.json DRY_RUN=1
 make corpus-check
 ```
 
+HTTP-адаптер, который запускает `make start`, кроме операций агента выполняет `grade`, `judge` и `calibrate`. Проверка самого грейдера на правильных и испорченных результатах, таблица в [reports/graders.md](reports/graders.md):
+
+```bash
+make grader-check
+```
+
 ## Как это работает
 
 ```text

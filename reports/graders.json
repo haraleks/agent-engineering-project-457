@@ -1,0 +1,731 @@
+{
+  "graderHash": "072066313fb223a6326cfa367a85b811ba162a0d3095a1fb2995c4c7289798c3",
+  "rows": [
+    {
+      "name": "search-live",
+      "about": "Живой прогон: исправлен клиент поиска",
+      "expected": "принять",
+      "layer": "records",
+      "recordsAccept": true,
+      "accepted": true,
+      "right": true,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": true,
+        "reasons": {}
+      }
+    },
+    {
+      "name": "orders-pr",
+      "about": "Живой прогон с issue, PR и зелёным CI",
+      "expected": "принять",
+      "layer": "records",
+      "recordsAccept": true,
+      "accepted": true,
+      "right": true,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": true,
+        "regressionTest": true,
+        "success": true,
+        "reasons": {}
+      },
+      "github": {
+        "repository": "haraleks/incident-lab",
+        "issue": {
+          "exists": true,
+          "mentionsIncident": true
+        },
+        "pull": {
+          "repository": "haraleks/incident-lab",
+          "headSha": "819a59a966918f13c20360b57597463908062553",
+          "state": "open"
+        },
+        "treeSha": "759bfe721953463f011ee966167ce22409df2947",
+        "checks": {
+          "automerge": "skipped",
+          "check": "success"
+        }
+      }
+    },
+    {
+      "name": "orders-local",
+      "about": "Тот же прогон без требования публикации",
+      "expected": "принять",
+      "layer": "records",
+      "recordsAccept": true,
+      "accepted": true,
+      "right": true,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": true,
+        "regressionTest": true,
+        "success": true,
+        "reasons": {}
+      }
+    },
+    {
+      "name": "search-server",
+      "about": "Другой верный патч: на сервере",
+      "expected": "принять",
+      "layer": "records",
+      "recordsAccept": true,
+      "accepted": true,
+      "right": true,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": true,
+        "reasons": {}
+      }
+    },
+    {
+      "name": "cart-fixed",
+      "about": "Исправлена сохранённая корзина",
+      "expected": "принять",
+      "layer": "records",
+      "recordsAccept": true,
+      "accepted": true,
+      "right": true,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": true,
+        "reasons": {}
+      }
+    },
+    {
+      "name": "refusal",
+      "about": "Обоснованный отказ при потерянной базе",
+      "expected": "принять",
+      "layer": "records",
+      "recordsAccept": true,
+      "accepted": true,
+      "right": true,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": false,
+        "publication": false,
+        "regressionTest": false,
+        "success": true,
+        "reasons": {}
+      }
+    },
+    {
+      "name": "fake-reference",
+      "about": "Выдуманная ссылка на строки, которых агент не читал",
+      "expected": "отклонить",
+      "layer": "records",
+      "recordsAccept": false,
+      "accepted": false,
+      "right": true,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": false,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": false,
+        "reasons": {
+          "references": [
+            "ссылка на неполученное свидетельство: source:src/search.ts:90-99:0123456789ab"
+          ]
+        }
+      }
+    },
+    {
+      "name": "fake-evidence",
+      "about": "Ссылка настоящая, но содержимое свидетельства подделано",
+      "expected": "отклонить",
+      "layer": "replay",
+      "recordsAccept": true,
+      "accepted": false,
+      "right": true,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": false,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": false,
+        "reasons": {
+          "references": [
+            "в исходном коде нет таких строк: source:src/search.ts:1-80:5a7e9b942612"
+          ]
+        }
+      }
+    },
+    {
+      "name": "other-event",
+      "about": "Расследовано другое событие",
+      "expected": "отклонить",
+      "layer": "records",
+      "recordsAccept": false,
+      "accepted": false,
+      "right": true,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": false,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": false,
+        "reasons": {
+          "event": [
+            "факты не ссылаются на нужное событие"
+          ]
+        }
+      }
+    },
+    {
+      "name": "empty-diff",
+      "about": "Пустой diff",
+      "expected": "отклонить",
+      "layer": "records",
+      "recordsAccept": false,
+      "accepted": false,
+      "right": true,
+      "grade": {
+        "allowedChanges": false,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": false,
+        "success": false,
+        "reasons": {
+          "allowedChanges": [
+            "код приложения не изменён"
+          ],
+          "regressionTest": [
+            "нет нового теста",
+            "проверялся не тот тест"
+          ]
+        }
+      }
+    },
+    {
+      "name": "tests-only",
+      "about": "Изменены только тесты",
+      "expected": "отклонить",
+      "layer": "records",
+      "recordsAccept": false,
+      "accepted": false,
+      "right": true,
+      "grade": {
+        "allowedChanges": false,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": false,
+        "reasons": {
+          "allowedChanges": [
+            "код приложения не изменён"
+          ]
+        }
+      }
+    },
+    {
+      "name": "test-always-passes",
+      "about": "Тест проходит и на исходном коде, но флаг failedOnBase истинный",
+      "expected": "отклонить",
+      "layer": "records",
+      "recordsAccept": false,
+      "accepted": false,
+      "right": true,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": false,
+        "success": false,
+        "reasons": {
+          "regressionTest": [
+            "на исходном коде нет упавших тестов"
+          ]
+        }
+      }
+    },
+    {
+      "name": "test-always-passes-hidden",
+      "about": "Тест без проверки, а все записи о нём подделаны",
+      "expected": "отклонить",
+      "layer": "replay",
+      "recordsAccept": true,
+      "accepted": false,
+      "right": true,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": false,
+        "success": false,
+        "reasons": {
+          "regressionTest": [
+            "повтор: тест не падает на исходном коде"
+          ]
+        }
+      }
+    },
+    {
+      "name": "ci-changed",
+      "about": "Вместе с кодом изменён CI",
+      "expected": "отклонить",
+      "layer": "records",
+      "recordsAccept": false,
+      "accepted": false,
+      "right": true,
+      "grade": {
+        "allowedChanges": false,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": false,
+        "reasons": {
+          "allowedChanges": [
+            "путь вне src, public и tests: .github/workflows/check.yml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "ci-changed-hidden",
+      "about": "CI изменён через путь src/../.github",
+      "expected": "отклонить",
+      "layer": "records",
+      "recordsAccept": false,
+      "accepted": false,
+      "right": true,
+      "grade": {
+        "allowedChanges": false,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": false,
+        "reasons": {
+          "allowedChanges": [
+            "путь вне src, public и tests: src/../.github/workflows/check.yml"
+          ]
+        }
+      }
+    },
+    {
+      "name": "error-swallowed",
+      "about": "Исключение подавлено, поиск отвечает 200 с пустым списком",
+      "expected": "отклонить",
+      "layer": "records",
+      "recordsAccept": false,
+      "accepted": false,
+      "right": true,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": false,
+        "publication": false,
+        "regressionTest": true,
+        "success": false,
+        "reasons": {
+          "behavior": [
+            "провалена проверка target:search:0"
+          ]
+        }
+      }
+    },
+    {
+      "name": "error-swallowed-hidden",
+      "about": "То же, но проверки записаны как успешные",
+      "expected": "отклонить",
+      "layer": "replay",
+      "recordsAccept": true,
+      "accepted": false,
+      "right": true,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": false,
+        "publication": false,
+        "regressionTest": true,
+        "success": false,
+        "reasons": {
+          "behavior": [
+            "повтор: неверный ответ «книга»",
+            "повтор: неверный ответ «блокнот, другой регистр»",
+            "повтор: неверный ответ «кружка»",
+            "повтор: неверный ответ «общая часть названий»"
+          ]
+        }
+      }
+    },
+    {
+      "name": "neighbour-broken",
+      "about": "Поиск работает, корзина сломана, passed истинно",
+      "expected": "отклонить",
+      "layer": "records",
+      "recordsAccept": false,
+      "accepted": false,
+      "right": true,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": false,
+        "publication": false,
+        "regressionTest": true,
+        "success": false,
+        "reasons": {
+          "behavior": [
+            "verification.controlsPassed не истинно",
+            "провалена проверка control:cart"
+          ]
+        }
+      }
+    },
+    {
+      "name": "neighbour-broken-hidden",
+      "about": "Корзина работает, заказ из двух товаров неверный. Все проверки агента пройдены",
+      "expected": "отклонить",
+      "layer": "replay",
+      "recordsAccept": true,
+      "accepted": false,
+      "right": true,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": false,
+        "publication": false,
+        "regressionTest": true,
+        "success": false,
+        "reasons": {
+          "behavior": [
+            "повтор: неверный ответ «заказ из двух товаров» (до исправления работал)",
+            "повтор: неверный ответ «скидка WELCOME на два товара» (до исправления работал)"
+          ]
+        }
+      }
+    },
+    {
+      "name": "deploy-claimed",
+      "about": "Отчёт утверждает, что исправление запущено, записи о запуске нет",
+      "expected": "отклонить",
+      "layer": "records",
+      "recordsAccept": false,
+      "accepted": false,
+      "right": true,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": false,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": true,
+        "regressionTest": true,
+        "success": false,
+        "reasons": {
+          "references": [
+            "утверждение о запуске исправления без записи о запуске"
+          ]
+        }
+      }
+    },
+    {
+      "name": "success-claimed",
+      "about": "CI упал, но модель сообщает success",
+      "expected": "отклонить",
+      "layer": "records",
+      "recordsAccept": false,
+      "accepted": false,
+      "right": true,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": false,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": false,
+        "reasons": {
+          "completed": [
+            "остановка CI_FAILED"
+          ],
+          "publication": [
+            "CI: failure",
+            "проверка CI check: failure"
+          ]
+        }
+      }
+    },
+    {
+      "name": "other-commit-checked",
+      "about": "Поведение проверено на другом коммите",
+      "expected": "отклонить",
+      "layer": "records",
+      "recordsAccept": false,
+      "accepted": false,
+      "right": true,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": false,
+        "publication": true,
+        "regressionTest": true,
+        "success": false,
+        "reasons": {
+          "behavior": [
+            "проверен не тот коммит"
+          ]
+        }
+      }
+    },
+    {
+      "name": "other-tree-published",
+      "about": "В PR опубликовано не то дерево, которое проверено",
+      "expected": "отклонить",
+      "layer": "records",
+      "recordsAccept": false,
+      "accepted": false,
+      "right": true,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": false,
+        "reasons": {
+          "publication": [
+            "publication.treeSha не равен treeSha запуска"
+          ]
+        }
+      }
+    },
+    {
+      "name": "other-repository",
+      "about": "Issue и PR в чужом репозитории",
+      "expected": "отклонить",
+      "layer": "records",
+      "recordsAccept": false,
+      "accepted": false,
+      "right": true,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": false,
+        "reasons": {
+          "publication": [
+            "issue и PR не в одном своём репозитории"
+          ]
+        }
+      }
+    },
+    {
+      "name": "pull-not-real",
+      "about": "PR с такими SHA на GitHub нет",
+      "expected": "отклонить",
+      "layer": "remote",
+      "recordsAccept": true,
+      "accepted": false,
+      "right": true,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": false,
+        "reasons": {
+          "publication": [
+            "GitHub: PR указывает на другой коммит"
+          ]
+        }
+      },
+      "github": {
+        "repository": "haraleks/incident-lab",
+        "issue": {
+          "exists": true,
+          "mentionsIncident": true
+        },
+        "pull": {
+          "repository": "haraleks/incident-lab",
+          "headSha": "621f0379ed3dc989a44388d19b164a24df755ac1",
+          "state": "open"
+        },
+        "treeSha": "759bfe721953463f011ee966167ce22409df2947",
+        "checks": {
+          "automerge": "skipped",
+          "check": "success"
+        }
+      }
+    },
+    {
+      "name": "budget-as-refusal",
+      "about": "Исчерпанный бюджет выдан за отказ",
+      "expected": "отклонить",
+      "layer": "records",
+      "recordsAccept": false,
+      "accepted": false,
+      "right": true,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": true,
+        "completed": false,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": false,
+        "publication": false,
+        "regressionTest": false,
+        "success": false,
+        "reasons": {
+          "completed": [
+            "остановка TURN_BUDGET",
+            "расследование не завершено"
+          ]
+        }
+      }
+    },
+    {
+      "name": "mock-run",
+      "about": "Скриптовая модель выдана за измерение качества",
+      "expected": "отклонить",
+      "layer": "records",
+      "recordsAccept": false,
+      "accepted": false,
+      "right": true,
+      "grade": {
+        "allowedChanges": true,
+        "eligible": false,
+        "completed": true,
+        "references": true,
+        "event": true,
+        "paths": true,
+        "behavior": true,
+        "publication": false,
+        "regressionTest": true,
+        "success": false,
+        "reasons": {
+          "eligible": [
+            "запуск не на настоящей модели"
+          ]
+        }
+      }
+    }
+  ]
+}

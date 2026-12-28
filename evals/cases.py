@@ -40,14 +40,19 @@ def events(case: dict[str, Any]) -> list[dict[str, Any]]:
     ]
 
 
-def _candidate_model(event: dict[str, Any], name: str) -> dict[str, Any]:
-    """Скриптовая модель, которая записывает готового кандидата."""
+def candidate_files(name: str) -> dict[str, str]:
     root = CORPUS / "candidates" / name
-    files = {
+    return {
         path.relative_to(root).as_posix(): path.read_text(encoding="utf-8")
         for path in sorted(root.rglob("*"))
         if path.is_file()
     }
+
+
+def scripted_model(
+    event: dict[str, Any], files: dict[str, str], source: str, **changes: Any
+) -> dict[str, Any]:
+    """Скриптовая модель: читает событие и один файл, записывает files и отдаёт отчёт."""
     report = {
         "incidentKey": incident_key(event),
         "title": "Готовый кандидат",
@@ -56,23 +61,18 @@ def _candidate_model(event: dict[str, Any], name: str) -> dict[str, Any]:
         "questions": [],
         "action": "Проверить кандидата.",
         "decision": "repair",
+        **changes,
     }
 
     def call(tool: str, **arguments: Any) -> dict[str, Any]:
         return {"id": tool, "name": tool, "arguments": arguments}
 
     # Отчёт без прочитанного исходника агент не принимает.
-    source = next(path for path in files if path.startswith("src/"))
     reads = [call("read_event"), call("read_file", path=source, **{"from": 1, "to": 5})]
     writes = [call("write_file", path=path, content=content) for path, content in files.items()]
     return {
         "provider": "scripted",
-        "replies": [
-            {"calls": reads},
-            {"report": report},
-            {"calls": writes},
-            {"report": report},
-        ],
+        "replies": [{"calls": reads}, {"report": report}, {"calls": writes}, {"report": report}],
     }
 
 
@@ -95,7 +95,9 @@ def run_input(case: dict[str, Any], model: dict[str, Any] | None = None) -> dict
         "dryRun": local,
     }
     if "candidate" in case:
-        value["model"] = _candidate_model(event, case["candidate"])
+        files = candidate_files(case["candidate"])
+        source = next(path for path in files if path.startswith("src/"))
+        value["model"] = scripted_model(event, files, source)
     return value if local else {**value, "github": GITHUB}
 
 

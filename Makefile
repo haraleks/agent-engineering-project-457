@@ -1,4 +1,5 @@
-.PHONY: setup start test lint format ingest input investigate repair ci corpus-check corpus-record
+.PHONY: setup start test lint format ingest input investigate repair ci corpus-check corpus-record \
+	grader-check grader-record judge-label judge-run judge-report
 
 INPUT ?= var/run-input.json
 MODEL ?=
@@ -20,7 +21,7 @@ setup:
 	uv sync --frozen
 
 start:
-	$(RUN) $(ENV_FILE) incident-agent serve
+	$(RUN) $(ENV_FILE) python -m evals.serve
 
 test:
 	$(RUN) pytest
@@ -50,3 +51,20 @@ corpus-check:
 
 corpus-record:
 	$(RUN) python -m evals.record "$(NAME)"
+
+# Проверка грейдера на правильных и испорченных результатах. Читает публичный GitHub API.
+grader-check:
+	$(RUN) python -m evals.grader_check
+
+grader-record:
+	$(RUN) python -m evals.grader_check --record
+
+# Калибровка судьи: ручная оценка, затем платный запуск судьи и сравнение.
+judge-label:
+	$(RUN) python -m evals.judge_label
+
+judge-run:
+	$(RUN) $(ENV_FILE) python -m evals.judge_check --run
+
+judge-report:
+	$(RUN) python -m evals.judge_check
